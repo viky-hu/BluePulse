@@ -1,0 +1,75 @@
+{
+  "recorded_date": "2026-11-25",
+  "state": "frozen_experimental_candidate_not_deployed",
+  "prompt_file": "relevance-prefilter-v9.txt",
+  "prompt_sha256_normalized_utf8": "5f542b7b0c11214015b0cb9cd87d8ebc7cb57467cd0ce82cfdca41bd07f32a83",
+  "prompt_chars": 1433,
+  "model": "deepseek-flash",
+  "development": {
+    "dataset_version": "gepa-relevance-20261125-v6",
+    "metrics": {
+      "n": 37,
+      "positive": 13,
+      "negative": 24,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "explicit_tn": 24,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "f05": 1.0,
+      "unknown": 0,
+      "downgrades": 0,
+      "format_errors": 0,
+      "reward": 1.0
+    },
+    "note": "After owner adjudication; not independent validation."
+  },
+  "first_holdout": {
+    "metrics": {
+      "n": 10,
+      "positive": 6,
+      "negative": 4,
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "explicit_tn": 4,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "f05": 0.9615384615384616,
+      "unknown": 0,
+      "downgrades": 0,
+      "format_errors": 0,
+      "reward": 0.9
+    },
+    "correct": 9,
+    "n": 10,
+    "cost_peak_upper_estimate_cny": 0.044308,
+    "note": "Original frozen-label result remains unchanged. Holdout is now consumed."
+  },
+  "post_holdout_owner_review": {
+    "case_id": "P007",
+    "admit": false,
+    "statement": "说得好，我觉得这篇确实不值得收录",
+    "agreement": {
+      "n": 10,
+      "correct": 10,
+      "true_positive": 5,
+      "true_negative": 5,
+      "false_positive": 0,
+      "false_negative": 0,
+      "disclosure": "Agreement after owner inspected a holdout error; not a fresh independent test result."
+    },
+    "note": "Post-review agreement is not a fresh holdout result."
+  },
+  "tracing": {
+    "case_id": "P109",
+    "state": "isolated_one_hop_pilot",
+    "summary_includes_traced_information": true,
+    "production_integration_complete": false
+  },
+  "production_prompt_changed": false,
+  "private_artifacts": "Raw annotations, article bodies, API receipts and credentials stay local under ignored backend/data and backend/.env. Historical experiment CLIs require their local data snapshots."
+}
