@@ -9,11 +9,12 @@ import { selectAllFilter } from "./_data";
 import { AllToolbar } from "./AllToolbar";
 import { DayList } from "./DayList";
 import { FeedIcon } from "./FeedIcons";
+import { RequestErrorDetails } from "../_components/feed/RequestErrorDetails";
 import styles from "../_components/feed/feed.module.css";
 
 // AIHOT components/ui/Page.tsx: EmptyState, with the original optional action slot.
-function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
-  return <div className={styles.state}><div className={styles.stateTitle}>{title}</div>{children && <p>{children}</p>}{action && <div className={styles.stateAction}>{action}</div>}</div>;
+function EmptyState({ title, children, action, details }: { title: string; children?: ReactNode; action?: ReactNode; details?: ReactNode }) {
+  return <div className={styles.state}><div className={styles.stateTitle}>{title}</div>{children && <p>{children}</p>}{details}{action && <div className={styles.stateAction}>{action}</div>}</div>;
 }
 export function AllFeed() {
   const shell = useMainShell();
@@ -58,7 +59,7 @@ export function AllFeed() {
     <header className={styles.header}><h1>{filters.q ? `搜索“${filters.q}”` : "全部动态"}</h1></header>
     <AllToolbar filters={filters} />
     <div className={styles.results} data-feed-busy={feed.status === "loading"}>
-      {feed.status === "error" && <div className={styles.emptyCard} role="alert"><EmptyState title="资讯暂时无法载入" action={route.cursor ? <Link href={firstHref}>返回第一页</Link> : <button type="button" onClick={retryFeed}>重试</button>}>{feed.error}</EmptyState></div>}
+      {feed.status === "error" && <div className={styles.emptyCard} role="alert"><EmptyState title="资讯暂时无法载入" details={<RequestErrorDetails message={feed.error} />} action={route.cursor ? <Link href={firstHref}>返回第一页</Link> : <button type="button" onClick={retryFeed}>重试</button>}>暂时无法获取资讯，请稍后重试。</EmptyState></div>}
       {feed.status === "category-unavailable" && <div className={styles.emptyCard} role="status"><EmptyState title="分类暂不可用" action={<Link href={buildHomeHref("/all", selectAllFilter(filters, "all"), { mock: shell.mock })}>浏览全部动态</Link>}>这个筛选下暂时没有可用内容。</EmptyState></div>}
       {visible.status === "ready" && (visible.articles.length ? <DayList articles={visible.articles} taxonomy={visible.taxonomy} /> : <div className={styles.emptyCard} role="status"><EmptyState title="没有找到相关内容">{filters.q ? "换个说法，或者去掉筛选再试。" : "这个筛选下暂时没有内容。"}</EmptyState></div>)}
     </div>

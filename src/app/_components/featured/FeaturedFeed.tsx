@@ -8,6 +8,7 @@ import { RouteReady, useMainShell } from "../home/MainShell";
 import { parseHomeRoute, buildHomeHref } from "../home/home-routes";
 import { selectAllFilter } from "../../all/_data";
 import { FeedToolbar } from "../feed/FeedToolbar";
+import { RequestErrorDetails } from "../feed/RequestErrorDetails";
 import { FeaturedTimeline } from "./Timeline";
 import { HotTopics } from "./HotTopics";
 import { emptyFeaturedFeed, getCachedFeaturedFeed, invalidateFeaturedFeed, loadFeaturedFeed, requestTimeline, TimelineRequestError, type FeaturedFeedData } from "./_cache";
@@ -82,14 +83,14 @@ export function FeaturedFeed() {
   const feed = loaded.feed.key === shell.routeKey ? loaded.feed : emptyFeaturedFeed(shell.routeKey);
   const visible = feed.status === "loading" ? previous ?? (loaded.feed.status === "ready" ? loaded : null) : loaded;
   const retryFeed = () => { invalidateFeaturedFeed(shell.routeKey, shell.mock); setRetry(value => value + 1); };
-  const state = (title: string, text: string, action?: React.ReactNode) => <div className={styles.emptyCard}><div className={styles.state}><div className={styles.stateTitle}>{title}</div><p>{text}</p>{action && <div className={styles.stateAction}>{action}</div>}</div></div>;
+  const state = (title: string, text: string, action?: React.ReactNode, details?: React.ReactNode) => <div className={styles.emptyCard}><div className={styles.state}><div className={styles.stateTitle}>{title}</div><p>{text}</p>{details}{action && <div className={styles.stateAction}>{action}</div>}</div></div>;
   const filters = { ...route.filters, period: "all" as const };
   return <div className={styles.page} data-featured-status={feed.status}>
     <RouteReady ready={feed.status !== "loading"} />
     <header className={styles.header}><h1>精选</h1></header>
     <FeedToolbar filters={filters} base="/" />
     <div className={styles.results} data-feed-busy={feed.status === "loading"}>
-      {(feed.status === "error" || feed.status === "unavailable") && <div role="alert">{state(feed.status === "unavailable" ? "精选服务尚未接入" : "精选暂时无法载入", feed.status === "unavailable" ? "精选时间线服务尚未接入。" : feed.error ?? "请稍后重试。", <button type="button" onClick={retryFeed}>重试</button>)}</div>}
+      {(feed.status === "error" || feed.status === "unavailable") && <div role="alert">{state(feed.status === "unavailable" ? "精选服务尚未接入" : "精选暂时无法载入", feed.status === "unavailable" ? "精选时间线服务尚未接入。" : "暂时无法获取资讯，请稍后重试。", <button type="button" onClick={retryFeed}>重试</button>, feed.status === "error" ? <RequestErrorDetails message={feed.error} /> : undefined)}</div>}
       {feed.status === "category-unavailable" && <div role="status">{state("分类暂不可用", "这个筛选下暂时没有可用内容。", <Link href={buildHomeHref("/", selectAllFilter(filters, "all"), { mock: shell.mock })}>浏览全部精选</Link>)}</div>}
       {visible?.feed.status === "ready" && visible.list && <>
         {!visible.list.filters.region && !visible.list.filters.topic && visible.list.hot && <HotTopics entries={visible.list.hot} />}

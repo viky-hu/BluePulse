@@ -19,7 +19,7 @@ export function ScoreLabel({ score, compact = false }: { score: number; compact?
   if (!Number.isFinite(score)) return null;
   const value = Math.round(score);
   return <span className={styles.score} data-tier={value >= 85 ? "hot" : value >= 70 ? "accent" : "quiet"} title={`AI 评分 ${value}/100`} aria-label={`AI 评分 ${value} 分`}>
-    {!compact && <><span className={styles.scoreCaption}>AI 评分</span><span className={styles.scoreDivider} aria-hidden="true" /></>}<span className={styles.scoreValue}>{value}</span>
+    <span className={styles.scoreCaption}>{compact ? "AI" : "AI 评分"}</span>{!compact && <span className={styles.scoreDivider} aria-hidden="true" />}<span className={styles.scoreValue}>{value}</span>
   </span>;
 }
 export function StarButton({ article }: { article: FeedArticle }) {
