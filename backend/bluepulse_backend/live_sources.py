@@ -616,9 +616,12 @@ class GovUkAdapter:
 
 
 class _NistNewsTeasers(HTMLParser):
+    NEWS_PATH = re.compile(r"/news-events/news/20\d{2}/\d{2}/[a-z0-9-]+")
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.rows: list[Candidate] = []
+        self.in_teaser = False
         self.url: str | None = None
         self.day: date | None = None
         self.heading = False
@@ -628,17 +631,25 @@ class _NistNewsTeasers(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        classes = (values.get("class") or "").split()
         if tag == "article":
             path = values.get("about") or ""
-            if re.fullmatch(r"/news-events/news/20\d{2}/\d{2}/[a-z0-9-]+", path):
-                self.url = "https://www.nist.gov" + path
-                self.day, self.title, self.summary = None, [], []
-        if self.url and "nist-teaser__title" in (values.get("class") or "").split():
+            self.url = "https://www.nist.gov" + path if self.NEWS_PATH.fullmatch(path) else None
+            self.in_teaser = self.url is not None or "nist-teaser" in classes
+            self.day, self.title, self.summary = None, [], []
+            self.heading, self.summary_depth = False, 0
+        if not self.in_teaser:
+            return
+        if "nist-teaser__title" in classes:
             self.heading = True
-        if self.url and tag == "div":
-            if self.summary_depth or values.get("property") == "schema:text":
-                self.summary_depth += 1
-        if self.url and tag == "time" and self.day is None:
+        if self.heading and self.url is None and tag == "a":
+            path = values.get("href") or ""
+            if self.NEWS_PATH.fullmatch(path):
+                self.url = "https://www.nist.gov" + path
+        if tag == "div" and (self.summary_depth or values.get("property") == "schema:text"
+                             or "text-with-summary" in classes):
+            self.summary_depth += 1
+        if tag == "time" and self.day is None:
             raw = values.get("datetime") or ""
             try:
                 # Drupal's day-only content renders a synthetic time in the attribute.
@@ -651,11 +662,12 @@ class _NistNewsTeasers(HTMLParser):
             self.heading = False
         if tag == "div" and self.summary_depth:
             self.summary_depth -= 1
-        if tag == "article" and self.url:
-            self.rows.append(Candidate(url=self.url, title=" ".join("".join(self.title).split()),
-                                       summary=" ".join("".join(self.summary).split()) or None,
-                                       published_date=self.day, language="en"))
-            self.url, self.heading = None, False
+        if tag == "article":
+            if self.url:
+                self.rows.append(Candidate(url=self.url, title=" ".join("".join(self.title).split()),
+                                           summary=" ".join("".join(self.summary).split()) or None,
+                                           published_date=self.day, language="en"))
+            self.in_teaser, self.url, self.heading, self.summary_depth = False, None, False, 0
 
     def handle_data(self, data):
         if self.heading:

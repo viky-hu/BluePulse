@@ -123,6 +123,28 @@ def test_nist_topic_evidence_does_not_treat_future_event_timestamps_as_news():
     assert adapter.listing_page_evidence["terminal"] == "truncated"
 
 
+def test_nist_topic_reads_news_from_heading_links_without_article_about():
+    path = "/news-events/news/2026/10/police-evidence-review"
+    html = (f'<article class="nist-teaser"><div class="nist-teaser__image">'
+            '<a href="/news-events/news/2026/09/unrelated-image">Thumbnail</a></div>'
+            f'<h3 class="nist-teaser__title"><a href="{path}"><span>Police evidence review</span></a></h3>'
+            '<div class="nist-teaser__date"><time datetime="2026-10-08T12:00:00Z">October 8, 2026</time></div>'
+            '<div class="nist-teaser__content"><div class="text-with-summary">Official summary.</div></div></article>'
+            '<article class="nist-teaser"><h3 class="nist-teaser__title">'
+            '<a href="/news-events/events/2026/10/workshop">Workshop</a></h3></article>')
+
+    with httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, text=html))) as client:
+        adapter = NistRssAdapter(BoundedHTTP(client, allowed_hosts={"www.nist.gov"}, delay_seconds=0),
+                                 topic_ids=("248616",))
+        [([item], following)] = list(adapter.iter_entry_pages("news-248616"))
+
+    assert following is None
+    assert item.url == "https://www.nist.gov" + path
+    assert item.title == "Police evidence review"
+    assert item.published_at is None and item.published_date.isoformat() == "2026-10-08"
+    assert item.summary == "Official summary."
+
+
 def test_nist_lists_beyond_diagnostic_limit_without_reading_body_pages():
     urls = [f"https://www.nist.gov/news-events/news/{index}" for index in range(4)]
     rss = "<rss><channel>" + "".join(

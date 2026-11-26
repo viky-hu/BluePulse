@@ -41,3 +41,11 @@
 11 月 15 日 12:51 与 13:51 的连续自然调度均记录 15 个信源完成，14 个来源的本轮覆盖有证据，Police Science 仍为部分覆盖。最后一次只读复核后，worker 持久化按主机的 `Retry-After`，跨页顺序校验后才采用日期边界，详情原始日期优先于列表精度，GOV.UK 统计预告到发布时间再补取正文。隔离回放报告列出延迟任务的下次执行时间。`production-verification.json` 和 `production-reconciliation.json` 留存实测时间、版本及逐项去向。
 
 15:31 启动的收尾版规则 `912e64fe0cbe` 在 15:33 完成首轮自动采集。15 个信源均完成，13 个可证明覆盖，Police Science 和存在跨页乱序、达到 25 页上限的地方竞争性磋商栏目为部分覆盖。收尾版本的第二轮尚未观察。全量后端回归 333 通过，前端生产构建成功，页面和 API 就绪探针均为 HTTP 200。当前轮次见 `latest-worker-verification.json`，公开补采稿核对了 172 篇详情和 808 个正文标签。
+
+## 2026-11-25 Windows 本机空库复测
+
+四个 NIST 信源的 RSS 均返回候选，8 个官方主题列表首轮报 `listing_no_article_links`。本机使用正式采集器重放后确认，官网返回正常列表，但新闻卡片已移除 `article[about]`。解析器现从卡片标题读取 NIST 新闻链接，并识别当前摘要标记，兼容旧卡片。修复后，8 个主题首页均解析出 25 条带日期和摘要的新闻，并识别下一页。NIST Standards 的一次 robots 请求连接超时，按原有访问规则复查后成功。首页探针只读取原站，实际采集覆盖以 worker 运行记录为准。
+
+17:10 原库重启后，四个 NIST 信源当轮均完成，IT 新增 2 条，Standards 新增 1 条。Public Safety 和 Forensic Science 的官方主题列表达到本轮发布日期边界，补充 RSS 仍是短档案。IT 和 Standards 按首次导入上限保留部分覆盖。Web 与 API 就绪。
+
+模型执行是独立观察项。本机 SCNet `DeepSeek-V4.1-Flash-1017-Event` 回执显示，请求参数包含 `enable_thinking: false`，部分 HTTP 200 响应仍返回推理内容并耗尽输出额度，另有 HTTP 502 和传输超时。继续使用当前生产提示词、模型配置和回执重试规则。[SCNet 接口说明](https://www2.scnet.cn/ac/openapi/doc/2.0/moduleapi/api/chat.html)
