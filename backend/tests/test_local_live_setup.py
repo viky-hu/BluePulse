@@ -110,7 +110,7 @@ def test_existing_local_database_restores_full_text_and_resumes_public_translati
     with Session(engine) as session:
         sources = {row.slug: row for row in session.scalars(select(Source))}
         assert sources["govuk"].selection_threshold == 85
-        assert {slug for slug, source in sources.items() if not source.full_text_allowed} == {"npcc", "europol-news"}
+        assert {slug for slug, source in sources.items() if not source.full_text_allowed} == {"npcc", "europol-news", "ccgp-policing-tech"}
         items = {item.id: item.source_title for item in session.scalars(select(Material))}
         jobs = {items[job.payload["material_id"]]: (job.status, job.error)
                 for job in session.scalars(select(WorkItem).where(WorkItem.kind == "translate"))}

@@ -437,6 +437,8 @@ class Worker:
     def _locked_source(self, session, work, slug):
         if not owns(session, work, self.clock()):
             raise LeaseLost()
+        if slug not in SOURCE_REGISTRY or not SOURCE_REGISTRY[slug].enabled:
+            return None
         source = session.scalar(select(Source).where(Source.slug == slug))
         if source and source.allowed_hosts != [SOURCE_REGISTRY[slug].host]:
             raise ValueError("source_host_policy_mismatch")
@@ -1075,7 +1077,7 @@ def main(argv=None):
         initialize()
         engine = make_engine(address)
         worker = Worker(engine, _client, budget=Budget(30, 30, 30, total=30),
-                        collect_enabled=True, slugs=["govuk", "jiangsu-police", "ccgp-policing-tech", "htx-news"],
+                        collect_enabled=True, slugs=["govuk", "jiangsu-police", "htx-news"],
                         run_key="prelaunch-autodl-30", max_items=1, editions_enabled=True)
         worker.tick()
         while worker.run_one():

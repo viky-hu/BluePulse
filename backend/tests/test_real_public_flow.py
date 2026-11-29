@@ -19,12 +19,12 @@ def test_all_source_excerpt_decision_and_classification_only_public_flow(tmp_pat
     address = f"sqlite:///{(tmp_path / 'real-public.db').as_posix()}"
     engine = make_engine(address)
     Base.metadata.create_all(engine)
-    relevant_slug, irrelevant_slug = "govuk", "ccgp-policing-tech"
+    relevant_slug, irrelevant_slug = "govuk", "npcc"
     answers = {}
     with Session(engine) as session:
         permission = allow_excerpts_for_active_sources(session)
-        assert permission["active_sources"] == 15
-        assert len(permission["excerpt_enabled"]) == 15
+        assert permission["active_sources"] == 14
+        assert len(permission["excerpt_enabled"]) == 14
         assert all(source.excerpt_allowed and not source.full_text_allowed
                    for source in session.scalars(select(Source)).all())
         for slug, relevant in ((relevant_slug, True), (irrelevant_slug, False)):
@@ -50,7 +50,7 @@ def test_all_source_excerpt_decision_and_classification_only_public_flow(tmp_pat
         assert detail.json()["summary"] == "原文记载了警务技术实践。"
     with Session(engine) as session:
         permission = allow_full_text_for_active_sources(session)
-        assert len(permission["full_text_enabled"]) == 15
+        assert len(permission["full_text_enabled"]) == 14
         assert permission["excerpt_enabled"] == []
     with TestClient(create_app(address)) as client:
         detail = client.get(f"/api/v1/articles/{items[0]['id']}")

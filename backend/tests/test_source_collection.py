@@ -1,4 +1,5 @@
 from __future__ import annotations
+from dataclasses import replace
 
 from datetime import UTC, datetime
 import sys
@@ -375,14 +376,14 @@ def test_collection_records_fetch_stages_and_does_not_publish(tmp_path):
     with httpx.Client(transport=httpx.MockTransport(_fixture)) as client, Session(engine) as session:
         adapter = CcgpAdapter(BoundedHTTP(client, allowed_hosts={"www.ccgp.gov.cn"}, delay_seconds=0),
                                max_items=1, request_delay_seconds=0, sleeper=lambda _: None)
-        funnel = collect(session, SOURCES["ccgp-policing-tech"], adapter)
+        funnel = collect(session, replace(SOURCES["ccgp-policing-tech"], enabled=True), adapter)
         assert funnel["status"] == "completed" and funnel["discoveries"] == {"new": 1}
         assert funnel["fetch_metrics"]["detail_parsed"] == 1
         row = session.scalar(select(Material))
         assert row.body_status == "full_text" and row.state == "analysis_pending" and not row.public
         source = session.scalar(select(Source))
         assert source.allowed_hosts == ["www.ccgp.gov.cn"] and not source.excerpt_allowed
-        again = collect(session, SOURCES["ccgp-policing-tech"], adapter)
+        again = collect(session, replace(SOURCES["ccgp-policing-tech"], enabled=True), adapter)
         assert again["discoveries"] == {"duplicate": 1}
     engine.dispose()
 
@@ -400,7 +401,7 @@ def test_failed_detail_is_distinct_from_empty_source(tmp_path):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client, Session(engine) as session:
         adapter = CcgpAdapter(BoundedHTTP(client, allowed_hosts={"www.ccgp.gov.cn"}, delay_seconds=0),
                                max_items=1, request_delay_seconds=0, sleeper=lambda _: None)
-        funnel = collect(session, SOURCES["ccgp-policing-tech"], adapter)
+        funnel = collect(session, replace(SOURCES["ccgp-policing-tech"], enabled=True), adapter)
         assert funnel["status"] == "failed" and funnel["error_code"] == "detail_parse_or_fetch_failed"
         assert funnel["fetch_metrics"]["listing_links"] == 1
         assert funnel["fetch_metrics"]["detail_failed"] == 1

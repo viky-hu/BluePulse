@@ -41,6 +41,7 @@ class SourceSpec:
     topics: tuple[str, ...]
     kind: str
     source_type: str = "official"
+    enabled: bool = True
 
     @property
     def tier(self) -> str:
@@ -52,7 +53,7 @@ SOURCES = {
                         ("policing", "policy-standards"), "govuk_api"),
     "ccgp-policing-tech": SourceSpec("ccgp-policing-tech", "中国政府采购网警务科技公告",
                                      CCGP_HOST, "CN", "domestic", "zh",
-                                     ("policing", "procurement-projects"), "ccgp_html"),
+                                     ("policing", "procurement-projects"), "ccgp_html", enabled=False),
     "nist-public-safety": SourceSpec("nist-public-safety", "NIST Public Safety", "www.nist.gov",
                                      "US", "foreign", "en", ("public-safety-tech", "research"), "nist_rss"),
     "nist-forensic-science": SourceSpec("nist-forensic-science", "NIST Forensic Science", "www.nist.gov",
@@ -206,6 +207,8 @@ class _EntryRobotsAdapter:
 
 
 def build_adapter(spec: SourceSpec, client: httpx.Client, *, max_items: int) -> SourceAdapter:
+    if not spec.enabled:
+        raise ValueError("source_disabled_by_project_policy")
     http = BoundedHTTP(client, allowed_hosts={spec.host}, delay_seconds=0.3,
                        max_bytes=1_000_000 if spec.kind == "govuk_api" else 300_000)
     if spec.kind == "govuk_api":
@@ -255,11 +258,21 @@ def ensure_source(session: Session, spec: SourceSpec, *, commit: bool = True) ->
     if source is not None:
         if source.allowed_hosts != [spec.host]:
             raise ValueError("source_host_policy_mismatch")
+        if not spec.enabled and source.enabled:
+            from .admin_models import AdminAudit
+            source.enabled = False
+            session.add(AdminAudit(actor="system", action="source.disable", subject=f"source:{source.id}",
+                reason="2026-11-26负责人停用中国政府采购网：信息价值不足，停止采集，保留历史材料。",
+                changes={"before": {"enabled": True}, "after": {"enabled": False}}))
+            if commit:
+                session.commit()
+            else:
+                session.flush()
         return source
     source = Source(slug=spec.slug, name=spec.name, region=spec.region,
                     country_code=spec.country_code, language=spec.language,
                     source_type=spec.source_type, topics=list(spec.topics),
-                    allowed_hosts=[spec.host], enabled=True,
+                    allowed_hosts=[spec.host], enabled=spec.enabled,
                     tier=spec.tier,
                     participant_key=spec.host,
                     excerpt_allowed=False, full_text_allowed=False,

@@ -20,19 +20,10 @@ from .publication import evidence_allowed, project_visibility
 from .selection_scoring import AXES, SelectionScore
 
 
-PREFILTER = SAFETY + """
-判定这条材料是否有实质性的警务科技关联，这是进入「全部动态」的第一道门槛。先读标题和正文，找出这次报道实际发生了什么，以及具体技术、技术治理或实战方法怎样关联一项警务或公共安全任务。新颖性、价值高低、时效和精选资格另外判断。
-- PASS / direct：主要内容是有具体对象与用途的警务技术应用、试点、研究、建设、运维，或直接研究、评估、规范这类技术的实际应用。
-- PASS / potential：报道以其他内容为主，但给出了值得追踪的具体技术应用或实战方法改进线索；也包括具有具体能力变化和明确警务应用路径的上游进展。理由写清线索怎样用于哪项任务。
-- BLOCK / irrelevant：原文明确只涉及普通案件、会议、宣传、人事、活动、行政流程、常规防护或一般装备采购，或者笼统提到系统、智能、监控等，找不到具体技术用途或改进线索。
-- UNKNOWN / uncertain：内容不足以作出上述判断，例如只有采购时间更正而采购对象和用途未载明，或只能靠附件猜测。标题已同时说明具体技术和警务任务时可以据标题判断。
-采购先看本次采购对象和实际用途。采购单位是公安、消防、法院或应急部门，或标的含通用摄像机、门禁、消防报警器，均不能据此认定警务科技相关。说明用于道路违法取证的设备改造、警务专用视频网络运维等则可相关。更正、终止或成交公告仅用本篇明确交代的项目证据判断。
-判断示例：
-- 对警务人脸识别独立测试误识率与阈值，或公布人脸识别警务应用的专项公众调查：direct。
-- 普通巡防报道明确写到用数字化平台联动巡防力量、支持走失人员寻回：potential。
-- 联合打击手机盗窃，只有通用 IMEI 核验建议，缺少具体改进内容：uncertain。
-- 江苏公安通报五起新型黑恶案件并给出防范提示，无科技研判措施；科技机构组织公益步行和虚拟跑步；警服及普通装备招标；仅提供电视节目受影响者支持渠道：irrelevant。
-只输出 JSON {label,relevance,reason,evidence}。reason 是一句话。PASS 必须提供标题或正文中一段连续原文，足以支撑理由所说的技术或改进线索和用途，禁止拼接、翻译、把常识当证据。非 PASS 的 evidence 可为 null。"""
+PREFILTER = (Path(__file__).parent / "prompts" / "relevance-prefilter-v9.txt").read_text(encoding="utf-8")
+if not PREFILTER.startswith(SAFETY):
+    raise ValueError("relevance_prompt_safety_mismatch")
+
 STRUCTURE = SAFETY + """
 只做结构化提取。先读正文，识别这份材料自己的核心行动及用途。按正文重心分类，不以发布机构、原有产品名称或偶然提及的技术分类。不写面向读者的摘要，不打分。
 category 从 product、practice、paper、law、embodied、public-opinion、low-altitude、other 中选一个主要类别，分别表示产品、实战、论文、法制、具身智能、舆情治理、低空警务、其它。优先选择有正文依据且贴切的前七类；确实涉及警务科技或有具体应用线索、但前七类都不贴切时选 other。不能因为普通警务报道不好分类就选 other；分类不代替相关性判断，也不决定是否精选。分类必须明确给出，不得省略或返回 null。

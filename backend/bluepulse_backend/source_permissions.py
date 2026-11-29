@@ -20,7 +20,7 @@ AIHOT_TIER_THRESHOLDS = {"T1": 60, "T1_5": 65, "T2": 76}
 LOCAL_LIVE_PROFILE = "local-live-v1"
 LOCAL_LIVE_FULL_TEXT_PROFILE = "local-live-full-text-v2"
 LOCAL_LIVE_FULL_TEXT_SOURCES = frozenset({
-    "govuk", "ccgp-policing-tech", "nist-public-safety", "nist-forensic-science",
+    "govuk", "nist-public-safety", "nist-forensic-science",
     "nist-information-technology", "nist-standards", "htx-news", "police-science",
     "npcc", "jiangsu-police", "police-digital-service", "biometric-update-law-enforcement",
     "statescoop-law-enforcement-tech", "europol-news", "spf-police-life",
@@ -53,6 +53,8 @@ def initialize_local_live(session: Session, sources) -> None:
 def _initialize_excerpts(session: Session, sources, changed_by_admin) -> None:
     applied = {}
     for source in sources:
+        if not source.enabled:
+            continue
         subject = f"source:{source.id}"
         if source.tier is None and (subject, "tier") not in changed_by_admin:
             source.tier = SOURCES[source.slug].tier
@@ -74,6 +76,8 @@ def _initialize_full_text(session: Session, sources, changed_by_admin) -> None:
     applied = {}
     source_ids = []
     for source in sources:
+        if not source.enabled:
+            continue
         if (source.slug not in LOCAL_LIVE_FULL_TEXT_SOURCES or
                 (f"source:{source.id}", "full_text_allowed") in changed_by_admin):
             continue
@@ -98,6 +102,8 @@ def _initialize_full_text(session: Session, sources, changed_by_admin) -> None:
 def allow_excerpts_for_active_sources(session: Session) -> dict:
     changed = []
     for spec in SOURCES.values():
+        if not spec.enabled:
+            continue
         source = ensure_source(session, spec)
         if not source.excerpt_allowed:
             source.excerpt_allowed = True
@@ -105,9 +111,11 @@ def allow_excerpts_for_active_sources(session: Session) -> dict:
     session.commit()
     projection = {}
     for spec in SOURCES.values():
+        if not spec.enabled:
+            continue
         source = ensure_source(session, spec)
         projection[spec.slug] = refresh_source_publication(session, source.id)
-    return {"active_sources": len(SOURCES), "excerpt_enabled": changed,
+    return {"active_sources": sum(spec.enabled for spec in SOURCES.values()), "excerpt_enabled": changed,
             "full_text_permissions_changed": 0, "publication_projection": projection}
 
 
@@ -116,6 +124,8 @@ def allow_full_text_for_active_sources(session: Session) -> dict:
     excerpt_changed = []
     full_text_changed = []
     for spec in SOURCES.values():
+        if not spec.enabled:
+            continue
         source = ensure_source(session, spec)
         if not source.excerpt_allowed:
             source.excerpt_allowed = True
@@ -126,9 +136,11 @@ def allow_full_text_for_active_sources(session: Session) -> dict:
     session.commit()
     projection = {}
     for spec in SOURCES.values():
+        if not spec.enabled:
+            continue
         source = ensure_source(session, spec)
         projection[spec.slug] = refresh_source_publication(session, source.id)
-    return {"active_sources": len(SOURCES), "excerpt_enabled": excerpt_changed,
+    return {"active_sources": sum(spec.enabled for spec in SOURCES.values()), "excerpt_enabled": excerpt_changed,
             "full_text_enabled": full_text_changed,
             "publication_projection": projection}
 

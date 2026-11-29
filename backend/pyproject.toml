@@ -26,5 +26,8 @@ gepa = ["gepa==0.1.4"]
 where = ["."]
 include = ["bluepulse_backend*"]
 
+[tool.setuptools.package-data]
+bluepulse_backend = ["prompts/*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
