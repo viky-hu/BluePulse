@@ -39,3 +39,39 @@
 
 - **Police Life 全量归档。** 本机跨停机前后的窗口缺少完整枚举证据。公开首页可验证上述条目，也可能遗漏已经从首页换下的稿件。[公开首页](https://www.police.gov.sg/Media-Hub/Police-Life)
 - **Police Science。** 独立网页读取的公开新闻列表最新为 11 月 5 日。本机新闻页和 sitemap 仍返回访问验证或 HTML，原始响应已保留。[原站新闻](https://science.police.uk/news-and-events/news/)
+
+## 29 篇逐篇核验明细
+
+原站时间和回执时间以北京时间显示。原文只有日期时保留日级精度。入库归属以本轮 20:35 的业务库备份比对，初筛时间取自当前材料修订的真实请求回执。列出了 29 个唯一原文链接。
+
+| 原站发布时间 | 信源 | 原文 | 入库 | 初筛请求时间 | 裁决 |
+| --- | --- | --- | --- | --- | --- |
+| 11-27 | Singapore Police Force Police Life | National SaferSG Awards Ceremony 2026: Celebrating Our Partners in Keeping Singapore Safe [原文](https://www.police.gov.sg/media-hub/police-life/2026/11/national-safersg-awards-ceremony-2026--celebrating-our-partners-in-keeping-singapore-safe) | 本轮补入 | 12-01 20:40:34 | BLOCK，未公开 |
+| 11-27 10:09 | 江苏省公安厅警务动态 | 盐城公安全链条反诈守护群众“钱袋子” [原文](https://gat.jiangsu.gov.cn/art/2026/11/27/art_6372_11866221.html) | 备份已有 | 11-27 10:38:22 | PASS，公开 |
+| 11-27 10:12 | 江苏省公安厅警务动态 | 无锡公安合成作战提升“小案快破”加速度 [原文](https://gat.jiangsu.gov.cn/art/2026/11/27/art_6372_11866224.html) | 备份已有 | 11-27 10:38:21 | PASS，公开 |
+| 11-27 10:15 | 江苏省公安厅警务动态 | 南通公安依托“智办合伙人”机制做实便民利企 [原文](https://gat.jiangsu.gov.cn/art/2026/11/27/art_6372_11866226.html) | 备份已有 | 11-27 10:38:21 | PASS，公开 |
+| 11-27 10:16 | 江苏省公安厅警务动态 | 泰州公安“苏警安新”服务队助青少年健康成长 [原文](https://gat.jiangsu.gov.cn/art/2026/11/27/art_6372_11866228.html) | 备份已有 | 11-27 10:38:19 | BLOCK，未公开 |
+| 11-27 10:17 | 江苏省公安厅警务动态 | 江苏公安系统治理抓源头全链打击净环境 [原文](https://gat.jiangsu.gov.cn/art/2026/11/27/art_6372_11866230.html) | 备份已有 | 11-27 10:38:24 | PASS，公开 |
+| 11-27 21:48 | GOV.UK Home Office | International Symposium on Lawful Access 2026 [原文](https://www.gov.uk/government/publications/international-symposium-on-lawful-access-2026) | 备份已有 | 12-01 15:35:58 | BLOCK，未公开 |
+| 11-27 22:37 | GOV.UK Home Office | Nearly £100 million boost to tackle violence against women and girls [原文](https://www.gov.uk/government/news/nearly-100-million-boost-to-tackle-violence-against-women-and-girls) | 备份已有 | 12-01 15:35:49 | BLOCK，未公开 |
+| 11-28 02:48 | Biometric Update Law Enforcement | Live facial recognition procurement under scrutiny in UK policing inquiry [原文](https://www.biometricupdate.com/202611/live-facial-recognition-procurement-under-scrutiny-in-uk-policing-inquiry) | 备份已有 | 12-01 15:36:06 | BLOCK，未公开 |
+| 11-30 | HTX News | HTX rocks out at seventh anniversary Annual Dinner and Dance 2026 [原文](https://www.htx.gov.sg/whats-happening/all-news---events/all-news/2026/htx-rocks-out-at-seventh-anniversary-annual-dinner-and-dance-2026) | 备份已有 | 12-01 15:35:49 | BLOCK，未公开 |
+| 11-30 | Singapore Police Force Police Life | Crimewatch at 40 [原文](https://www.police.gov.sg/media-hub/police-life/2026/11/crimewatch-at-40) | 本轮补入 | 12-01 20:40:30 | BLOCK，未公开 |
+| 11-30 | Singapore Police Force Police Life | Faces of SPF: UAV Officer SI Maisurah Binte Md Rahim [原文](https://www.police.gov.sg/media-hub/police-life/2026/11/faces-of-spf--uav-officer-si-maisurah-binte-md-rahim) | 本轮补入 | 12-01 20:40:30 | BLOCK，未公开 |
+| 11-30 | Singapore Police Force Police Life | No Room for Vice [原文](https://www.police.gov.sg/media-hub/police-life/2026/11/no-room-for-vice) | 本轮补入 | 12-01 20:40:32 | BLOCK，未公开 |
+| 11-30 10:36 | 南京市公安局警务动态 | 赴“警”彩之约，学安全妙招 [原文](https://gaj.nanjing.gov.cn/jwdt/202611/t20261130_6051565.html) | 备份已有 | 12-01 20:10:54 | BLOCK，未公开 |
+| 11-30 10:38 | 南京市公安局警务动态 | 平安，南京城市活力的底气 [原文](https://gaj.nanjing.gov.cn/jwdt/202611/t20261130_6051568.html) | 备份已有 | 12-01 20:10:52、12-01 20:17:09 | BLOCK，未公开 |
+| 11-30 17:51 | GOV.UK Home Office | Licensing of crossbows and other controls [原文](https://www.gov.uk/government/consultations/licensing-of-crossbows-and-other-controls) | 备份已有 | 12-01 15:35:54 | BLOCK，未公开 |
+| 11-30 20:20 | GOV.UK Home Office | Tougher crossbow controls to protect lives [原文](https://www.gov.uk/government/news/tougher-crossbow-controls-to-protect-lives) | 备份已有 | 12-01 15:35:56 | BLOCK，未公开 |
+| 12-01 | NPCC News | Policing responds to Angiolini Inquiry recommendations [原文](https://news.npcc.police.uk/releases/policing-responds-to-recommendations-from-angiolini-inquiry-on-tackling-violence-against-women-and-girls-in-public-spaces) | 备份已有 | 12-01 19:44:17 | BLOCK，未公开 |
+| 12-01 | Singapore Police Force Police Life | Beyond Our Shores: My Voyage Aboard ITSUKUSHIMA 2026 [原文](https://www.police.gov.sg/media-hub/police-life/2026/12/beyond-our-shores--my-voyage-aboard-itsukushima-2026) | 本轮补入 | 12-01 20:59:18 | BLOCK，未公开 |
+| 12-01 | Singapore Police Force Police Life | Keeping Youths Away from Gangs [原文](https://www.police.gov.sg/media-hub/police-life/2026/12/keeping-youths-away-from-gangs) | 本轮补入 | 12-01 20:59:20 | BLOCK，未公开 |
+| 12-01 01:13 | GOV.UK Home Office | Youth diversion orders [原文](https://www.gov.uk/government/publications/youth-diversion-orders) | 备份已有 | 12-01 15:35:50 | BLOCK，未公开 |
+| 12-01 01:36 | Biometric Update Law Enforcement | Scottish ministers call for wider biometrics oversight [原文](https://www.biometricupdate.com/202611/scottish-ministers-call-for-wider-biometrics-oversight) | 备份已有 | 12-01 15:36:02 | BLOCK，未公开 |
+| 12-01 17:22 | 江苏省公安厅警务动态 | 江苏公安发布交通安全领域5起典型刑事案例 [原文](https://gat.jiangsu.gov.cn/art/2026/12/1/art_6372_11868044.html) | 备份已有 | 12-01 17:43:28 | BLOCK，未公开 |
+| 12-01 17:22 | 江苏省公安厅警务动态 | 江苏省公安厅召开厅党委（扩大）会传达学习省第十五次党代会精神 [原文](https://gat.jiangsu.gov.cn/art/2026/12/1/art_6372_11868048.html) | 备份已有 | 12-01 17:43:28 | BLOCK，未公开 |
+| 12-01 17:30 | GOV.UK Home Office | Understanding patterns of non-contact sexual offending [原文](https://www.gov.uk/government/publications/understanding-patterns-of-non-contact-sexual-offending) | 备份已有 | 12-01 17:43:32 | BLOCK，未公开 |
+| 12-01 17:48 | GOV.UK Home Office | Tech companies urged to step up action to protect Brits from online scams [原文](https://www.gov.uk/government/news/tech-companies-urged-to-step-up-action-to-protect-brits-from-online-scams) | 备份已有 | 12-01 18:44:03 | BLOCK，未公开 |
+| 12-01 18:13 | GOV.UK Home Office | How police forces respond to non-contact sexual offences [原文](https://www.gov.uk/government/publications/how-police-forces-respond-to-non-contact-sexual-offences) | 备份已有 | 12-01 18:44:05 | BLOCK，未公开 |
+| 12-01 19:00 | Europol Newsroom | 19 arrested in EUR 153 million fuel fraud crackdown [原文](https://www.europol.europa.eu/media-press/newsroom/news/19-arrested-in-eur-153-million-fuel-fraud-crackdown) | 备份已有 | 12-01 19:44:15 | BLOCK，未公开 |
+| 12-01 19:30 | GOV.UK Home Office | Updates and announcements for Home Office statistics [原文](https://www.gov.uk/government/publications/updates-and-announcements-for-home-office-statistics) | 备份已有 | 12-01 19:44:11 | BLOCK，未公开 |
