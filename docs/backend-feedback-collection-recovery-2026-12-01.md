@@ -69,6 +69,14 @@
 - **北京时间 11 月 28 日的英国实时人脸识别报道。** 模型以未展开技术方法为由判为低价值政策采购稿。原文聚焦专门调查，列明集中采购提案及对系统评估、数据安全和监督的具体问题。需要用现行警务技术治理标准复核。[已采集报道](https://www.biometricupdate.com/202611/live-facial-recognition-procurement-under-scrutiny-in-uk-policing-inquiry) · [英国议会调查范围](https://committees.parliament.uk/committee/83/home-affairs-committee/news/219187/new-inquiry-technology-in-policing)
 - **北京时间 12 月 1 日的苏格兰生物识别监管报道。** 模型以未展开技术实现为由拒收。原文及官方审查报告列出了拟覆盖的执法主体和场景，包括英全国性执法机构在苏格兰的应用，以及监狱中相关数据的采集、保留、使用和销毁。应核对模型是否对有实质内容的警务技术治理稿额外要求技术实现细节。[已采集报道](https://www.biometricupdate.com/202611/scottish-ministers-call-for-wider-biometrics-oversight) · [苏格兰政府审查建议](https://www.gov.scot/publications/scottish-biometrics-commissioner-report-commissioners-functions/pages/10/)
 
+### 8. 人工改判为相关后缺少双评分路径
+
+南京公安马拉松安保稿 `02baef8e-5693-402c-b2bf-3655e9f789d9` 已通过现有管理后台人工复核，在本机全部动态公开。原始模型初筛依然为 `BLOCK`，当前修订 2 的 `scores` 为空，模型回执只有预筛。页面或数据库中的重要性默认值 0 没有对应的真实评分。南京公安是 T1 信源，当前库的自动精选门槛尚未设置。
+
+现有研判在模型 `BLOCK` 时直接返回，人工相关性在保存研判结果时参与公开投影。人工确认相关只改变公开资格，现有操作没有为这篇补排双评分。后台人工精选也要求当前修订已有两次独立评分。12 月 1 日截至约 21:43 的本机真实回执有 106 次初筛请求，100 次 HTTP 200。双评分请求为 0 次。
+
+**验收用例。** 构造模型预筛拒收、编辑人工确认相关且正文充足的本稿。保留原模型裁决和人工审计，验证编辑能通过正常入口让当前修订完成两次独立评分，并在组稿完成后按现行规则决定精选。空库启动也应核对南京、苏州的分级和默认精选门槛。[现有模型分步逻辑](../backend/bluepulse_backend/editorial.py) · [后台人工覆盖门槛](../backend/bluepulse_backend/admin_operations.py)
+
 ## 本机验收与证据
 
 - 原站采集入口、响应、SHA-256、备份前后对账、Worker 批次与匿名 API 验证保存在本机 `backend/data/collection-audit-2026-12-01/`。事故窗口的记录与补抓后的记录均保留。未记录模型凭据。

@@ -35,6 +35,40 @@
 | 12 月 1 日 | [Beyond Our Shores](https://www.police.gov.sg/media-hub/police-life/2026/12/beyond-our-shores--my-voyage-aboard-itsukushima-2026) | `BLOCK`，随船训练个人经历，未展开具体警务技术。未公开。 |
 | 12 月 1 日 | [Keeping Youths Away from Gangs](https://www.police.gov.sg/media-hub/police-life/2026/12/keeping-youths-away-from-gangs) | `BLOCK`，青少年教育和社会干预项目。未公开。 |
 
+## 21:38 正式 Worker 全源复跑
+
+按用户要求，用现有启动恢复的调度路径提交 16 个启用信源，常驻 Worker 在业务库执行全部 16 个任务。列表候选计数包含同一材料的重复发现和已知旧稿。各源沿用自身检查点，这一轮不能单独用来证明 11 月 27 日以来的完整覆盖。
+
+| 信源 | 列表候选计数 | 新入库 | 本轮状态 |
+| --- | ---: | ---: | --- |
+| Biometric Update 执法栏目 | 10 | 0 | 完成 |
+| Europol Newsroom | 12 | 0 | 完成 |
+| GOV.UK Home Office | 0 | 0 | HTTP 503 |
+| HTX News | 10 | 0 | 完成 |
+| 江苏省公安厅警务动态 | 999 | 0 | 完成，含历史列表候选 |
+| 南京市公安局警务动态 | 15 | 0 | 完成 |
+| NIST Forensic Science | 55 | 0 | 主题覆盖完成，补充 RSS 归档截断 |
+| NIST Information Technology | 53 | 0 | 主题覆盖完成，补充 RSS 归档截断 |
+| NIST Public Safety | 103 | 0 | 主题覆盖完成，补充 RSS 归档截断 |
+| NIST Standards | 104 | 0 | 主题覆盖完成，补充 RSS 归档截断 |
+| NPCC News | 24 | 1 | 完成，原文为 11 月 23 日，初筛 `BLOCK` |
+| Police Digital Service | 49 | 0 | 完成 |
+| Police Science & Technology | 0 | 0 | `invalid_sitemap` |
+| SPF Police Life | 1 | 0 | 部分覆盖，首页标题筛选后仅一条已知稿 |
+| StateScoop 执法科技 | 30 | 0 | 完成 |
+| 苏州市公安局警务动态 | 15 | 0 | 完成 |
+| 合计 | 1,480 | 1 | 11 月 27 日以来新增入库 0 篇 |
+
+GOV.UK 在现有退避计时结束后于 21:49 自动重试成功，返回 27 条列表候选，新增入库与正文任务均为 0。该结果单独记为重试，未计入上表首轮合计。
+
+### 21:42 隔离库历史重放
+
+离停机最近的可用早期快照是 11 月 18 日的业务备份。复制到独立 SQLite，再通过现有注册函数对齐当前 16 源。使用已有 `collection_recovery replay` 执行正式采集器与正文队列，统计 11 月 27 日至本轮核查时按原站日期核实的稿件。
+
+全源列表任务结束，15 源完成、Police Science 失败。列表候选合计 1,783 条。得到核查日期范围内 **23 篇有全文的稿件**，其中 GOV.UK 9、江苏公安 7、Biometric Update 2、南京公安 2、Europol 1、HTX 1、NPCC 1。23 个规范 URL 均已存在于业务库。重放没有找出此前对账外的已确认新稿。
+
+此前对账的另 6 篇都是 Police Life。它们仍未由这轮现有适配器自动进入隔离库，但都有可核实原文，并已通过业务 Worker 实际补抓和评审。全量归档访问和 Police Science 本机采集覆盖仍有限。隔离重放没有调用模型，超时、待发布和缺正文的延期任务由现有机制记录。本机机器可读证据为 `backend/data/collection-audit-2026-12-01/replay-comparison-2138.json`。
+
 ## 仍未闭合
 
 - **Police Life 全量归档。** 本机跨停机前后的窗口缺少完整枚举证据。公开首页可验证上述条目，也可能遗漏已经从首页换下的稿件。[公开首页](https://www.police.gov.sg/Media-Hub/Police-Life)
