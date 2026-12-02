@@ -54,7 +54,7 @@ const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospac
 const SPRING = 320;
 const KICK_DECAY = 0.62;
 // Slow only the idle scan; pointer response, springs and perimeter specks stay native.
-const IDLE_SWEEP_SPEED = 0.1;
+const IDLE_SWEEP_SPEED = 0.2;
 const approach = (current: number, target: number, dt: number, seconds: number) => current + (target - current) * (1 - Math.exp(-dt / seconds));
 const clamp01 = (value: number) => Math.min(1, Math.max(0, Number(value) || 0));
 const noise = (...values: number[]) => {
