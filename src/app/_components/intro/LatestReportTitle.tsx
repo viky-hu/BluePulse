@@ -7,6 +7,7 @@ interface LatestReportTitleProps {
   lowerClipId: string;
   titleColor: string;
   subtitleColor: string;
+  titleId: string;
 }
 
 export function LatestReportTitle({
@@ -15,12 +16,14 @@ export function LatestReportTitle({
   lowerClipId,
   titleColor,
   subtitleColor,
+  titleId,
 }: LatestReportTitleProps) {
   return (
     <g data-report-title-scene className={styles.reportScene}>
-      <g clipPath={`url(#${upperClipId})`} data-report-title>
+      <defs>
         <text
-          data-report-title-upper
+          id={titleId}
+          data-report-measure
           className={styles.reportTitle}
           x={geometry.title.centerX}
           y={geometry.title.centerY}
@@ -31,20 +34,25 @@ export function LatestReportTitle({
         >
           Latest Report
         </text>
+        <g data-tech-definitions />
+      </defs>
+      <g clipPath={`url(#${upperClipId})`} data-report-title data-report-upper-wrapper>
+        <g data-report-title-upper>
+          <use data-report-fallback href={`#${titleId}`} />
+          <g data-tech-upper />
+        </g>
       </g>
-      <g clipPath={`url(#${lowerClipId})`} data-report-title>
-        <text
-          data-report-title-lower
-          className={styles.reportTitle}
-          x={geometry.title.centerX}
-          y={geometry.title.centerY}
-          fontSize={geometry.title.fontSize}
-          fill={titleColor}
-          textAnchor="middle"
-          dominantBaseline="middle"
-        >
-          Latest Report
-        </text>
+      <g clipPath={`url(#${lowerClipId})`} data-report-title data-report-lower-wrapper>
+        <g data-report-title-lower>
+          <use data-report-fallback href={`#${titleId}`} />
+          <g data-tech-lower />
+        </g>
+      </g>
+      <g data-tech-layer data-tech-state="waiting">
+        <foreignObject x="0" y="0" width={geometry.viewportWidth} height={geometry.viewportHeight} className={styles.techCanvasHost}>
+          <canvas data-tech-canvas className={styles.techCanvas} />
+        </foreignObject>
+        <rect data-tech-hit className={styles.techHit} fill="transparent" />
       </g>
       <text
         data-report-subtitle

@@ -115,6 +115,10 @@
   letter-spacing: 0;
 }
 
+.techCanvasHost, .techCanvas { pointer-events: none; }
+.techCanvas { display: block; width: 100%; height: 100%; }
+.techHit { pointer-events: none; touch-action: none; user-select: none; }
+
 .reportSubtitle {
   font-family: var(--font-ui);
   font-weight: 700;

@@ -8,6 +8,7 @@ import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { FloatingCanvas } from "./FloatingCanvas";
 import { GreenCanvas } from "./GreenCanvas";
 import { LatestReportTitle } from "./LatestReportTitle";
+import { createReportTechText } from "./report-tech-text";
 import { LogoMark } from "./LogoMark";
 import { ReportLine } from "./ReportLine";
 import { ScrollCueButton } from "./ScrollCueButton";
@@ -128,11 +129,11 @@ export function InitialIntro({
       const greenCanvas = select<SVGRectElement>("[data-report-green]")[0];
       const reportLine = select<SVGLineElement>("[data-report-line]")[0];
       const reportTitleScene = select<SVGGElement>("[data-report-title-scene]")[0];
-      const reportTitles = select<SVGTextElement>("[data-report-title] text");
-      const reportUpperTitle = select<SVGTextElement>(
+      const reportTitles = select<SVGTextElement>("[data-report-measure]");
+      const reportUpperTitle = select<SVGGElement>(
         "[data-report-title-upper]",
       )[0];
-      const reportLowerTitle = select<SVGTextElement>(
+      const reportLowerTitle = select<SVGGElement>(
         "[data-report-title-lower]",
       )[0];
       const reportSubtitle = select<SVGTextElement>("[data-report-subtitle]")[0];
@@ -175,11 +176,20 @@ export function InitialIntro({
       let resizeFrame: number | undefined;
       let mainTransitionStarted = false;
       let mainGeometry: ReturnType<typeof readMainSceneGeometry> = null;
+      const techText = createReportTechText(root, scene);
+      let techPrepared = false;
+      let techStart: gsap.core.Tween | undefined;
 
       const updatePhase = (nextPhase: IntroPhase) => {
         phaseRef.current = nextPhase;
         root.dataset.phase = nextPhase;
         setCueDisabled(nextPhase !== "complete");
+        if (nextPhase === "complete") {
+          techText.settle();
+          if (!prefersReducedMotion) techStart = gsap.delayedCall(0.5, () => {
+            if (!cancelled && phaseRef.current === "complete") techText.activate();
+          });
+        }
         if (nextPhase === "main") {
           onMainReadyRef.current();
         }
@@ -270,7 +280,7 @@ export function InitialIntro({
         const titleOffset =
           nextGeometry.title.fontSize *
           INTRO_TIMING.reportTitleSplitOffset *
-          (1 - titleProgress);
+          (techText.settled ? 0 : 1 - titleProgress);
         gsap.set(reportUpperTitle, { y: titleOffset });
         gsap.set(reportLowerTitle, { y: -titleOffset });
         gsap.set(reportSubtitle, {
@@ -532,6 +542,8 @@ export function InitialIntro({
       const startMainTransition = () => {
         if (mainTransitionStarted || phaseRef.current !== "complete") return;
         mainTransitionStarted = true;
+        techStart?.kill();
+        techText.beginExit();
         updatePhase("transitioning");
 
         if (prefersReducedMotion) {
@@ -545,6 +557,7 @@ export function InitialIntro({
           syncWhitePapers();
           syncPanel();
           gsap.set(cueShell, { autoAlpha: 0 });
+          techText.dispose();
           updatePhase("main");
           return;
         }
@@ -565,6 +578,7 @@ export function InitialIntro({
             },
             0,
           )
+          .call(() => techText.dispose(), [], INTRO_TIMING.mainTitleFade)
           .to(
             cueShell,
             {
@@ -645,6 +659,7 @@ export function InitialIntro({
             syncReport();
             syncWhitePapers(nextGeometries.whitePapers);
             syncPanel();
+            if (techPrepared) techText.prepare(nextGeometries.report);
           })();
         });
       };
@@ -666,6 +681,8 @@ export function InitialIntro({
 
       const playEntry = safeContext(() => {
         if (cancelled) return;
+        techText.prepare(reportGeometryRef.current);
+        techPrepared = true;
         if (prefersReducedMotion) {
           runExit();
           return;
@@ -714,6 +731,8 @@ export function InitialIntro({
         entryTimeline?.kill();
         exitTimeline?.kill();
         mainTransitionTimeline?.kill();
+        techStart?.kill();
+        techText.dispose();
         startMainTransitionRef.current = null;
         window.removeEventListener("resize", onResize);
         window.visualViewport?.removeEventListener("resize", onResize);
@@ -855,6 +874,7 @@ export function InitialIntro({
           lowerClipId={reportLowerClipId}
           titleColor={INTRO_COLORS.reportLine}
           subtitleColor={INTRO_COLORS.reportSubtitle}
+          titleId={`intro-report-text-${idSeed}`}
         />
         <ReportLine geometry={reportGeometry} color={INTRO_COLORS.reportLine} />
       </svg>
