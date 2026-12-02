@@ -59,7 +59,7 @@ async function menu(page, href) { const toggle = page.getByRole("button", { name
 async function end(page) { await paper(page).evaluate(el => { el.scrollTop = el.scrollHeight; }); }
 try {
   await mkdir(artifacts, { recursive: true });
-  for (let i = 0; i < 100; i++) { try { if ((await fetch(`${origin}/hot`)).ok) break; } catch {} if (i === 99) throw Error(serverLog); await new Promise(resolve => setTimeout(resolve, 100)); }
+  for (let i = 0; i < 100; i++) { try { if ((await fetch(`${origin}/all`)).ok) break; } catch {} if (i === 99) throw Error(serverLog); await new Promise(resolve => setTimeout(resolve, 100)); }
   browser = await chromium.launch({ headless: true, ...(process.env.PULSE_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PULSE_CHROMIUM_EXECUTABLE } : {}) });
   for (const spec of [{ name: "desktop", viewport: { width: 1360, height: 760 }, reducedMotion: "no-preference" }, { name: "mobile", viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" }, { name: "reduced", viewport: { width: 1360, height: 760 }, reducedMotion: "reduce" }]) {
     const context = await browser.newContext({ viewport: spec.viewport, reducedMotion: spec.reducedMotion, isMobile: spec.name === "mobile", hasTouch: spec.name === "mobile" });
@@ -67,11 +67,9 @@ try {
     const page = await context.newPage(); page.on("pageerror", error => errors.push(`${spec.name}: ${error.message}`));
     if (spec.name === "desktop") await page.clock.install();
     await goto(page); assert.equal(await news(page).count(), 20);
-    assert.equal(await page.locator("#hot-topics").textContent(), "当前热点");
-    assert.equal(await page.getByText("公共安全热点事件", { exact: false }).count(), 5);
-    const hotRows = page.locator('a[href^="/story/event-"]'); assert.equal(await hotRows.first().getAttribute("href"), "/story/event-1");
+    assert.equal(await page.locator("#hot-topics").count(), 0);
+    assert.equal(await page.getByText("公共安全热点事件", { exact: false }).count(), 0);
     const wide = spec.name !== "mobile";
-    assert.equal(await page.getByText("+3", { exact: true }).first().isVisible(), wide);
     assert.equal(await page.getByText("同新闻", { exact: true }).isVisible(), wide);
     await page.screenshot({ path: `${artifacts}/${spec.name}.png`, fullPage: true });
     assert.equal(await paper(page).evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
@@ -147,7 +145,7 @@ try {
       assert.equal(await news(page).count(), 76); assert.ok(Math.abs((await paper(page).evaluate(el => el.scrollTop)) - before) < 40, `anchor drift: ${await paper(page).evaluate(el => el.scrollTop)} versus ${before}`);
       assert.equal(await news(page).nth(45).getAttribute("data-read"), "true"); check("desktop: detail return restores cumulative list, read state and deep anchor");
       await page.clock.setSystemTime(new Date(Date.now() + 70000));
-      await menu(page, "/hot"); const countBefore = requests.filter(r => r.path === "/api/v1/site/timeline").length; await page.goBack(); await ready(page);
+      await menu(page, "/all"); const countBefore = requests.filter(r => r.path === "/api/v1/site/timeline").length; await page.goBack(); await ready(page);
       assert.equal(await news(page).count(), 76); assert.ok(requests.filter(r => r.path === "/api/v1/site/timeline").length > countBefore);
       check("desktop: expired list reconstructs batches before restoring position");
       await page.clock.setSystemTime(new Date());
@@ -169,9 +167,9 @@ try {
       await goto(page, "/?q=警务&region=foreign", "/all"); assert.equal(new URL(page.url()).searchParams.get("region"), "foreign"); check("desktop: unregistered category and legacy home search redirect");
       const proxyResponse = await page.request.get(`${origin}/api/bluepulse/site/groups/group-1/reports?topic=paper`); assert.equal(proxyResponse.headers()["cache-control"], "no-store");
       assert.equal((await page.request.get(`${origin}/api/bluepulse/site/groups/bad.id/reports`)).status(), 404);
-      await goto(page); await page.locator('a[href="/story/event-1"]').click(); await ready(page, "/story/event-1"); assert.equal(new URL(page.url()).pathname, "/story/event-1"); assert.equal(await page.locator('aside a[href="/hot"]').getAttribute("aria-current"), "page"); check("desktop: proxy whitelist and no-store groups, original story destination");
+      await goto(page); await page.locator('a[href="/story/event-1"]').click(); await ready(page, "/story/event-1"); assert.equal(new URL(page.url()).pathname, "/story/event-1"); assert.equal(await page.locator('aside a[href="/all"]').getAttribute("aria-current"), "page"); check("desktop: proxy whitelist and no-store groups, original story destination");
       await goto(page, "/?mock=1"); assert.equal(await page.locator("h1").textContent(), "精选"); assert.equal(await news(page).first().getByRole("button", { name: "收藏", exact: true }).isVisible(), true); check("desktop: explicit demo and local state stay separate from live");
-      mode = "nostore"; await goto(page); await menu(page, "/hot"); const old = requests.filter(r => r.path === "/api/v1/site/timeline").length; await page.goBack(); await ready(page); assert.ok(requests.filter(r => r.path === "/api/v1/site/timeline").length > old); mode = "ready"; check("desktop: no-store data cannot be revived from history snapshot");
+      mode = "nostore"; await goto(page); await menu(page, "/all"); const old = requests.filter(r => r.path === "/api/v1/site/timeline").length; await page.goBack(); await ready(page); assert.ok(requests.filter(r => r.path === "/api/v1/site/timeline").length > old); mode = "ready"; check("desktop: no-store data cannot be revived from history snapshot");
     }
     await context.close();
   }

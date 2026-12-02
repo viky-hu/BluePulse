@@ -20,11 +20,11 @@ assert.deepEqual(MENU_SECTIONS.map(section => [section.title, ...section.items.m
 assert.equal(isMenuItemActive("/all", "/articles"), true);
 assert.equal(isMenuItemActive("/all", "/articles/123"), false);
 assert.equal(isMenuItemActive("/", "/search"), false);
-for (const path of ["/all", "/hot", "/daily", "/agent", "/about", "/changelog", "/feedback"]) {
+for (const path of ["/all", "/weekly", "/monthly", "/weekly/2026-W49", "/monthly/2026-11", "/agent", "/about", "/changelog", "/feedback"]) {
   assert.equal(parseHomeRoute(path, "").valid, true, `${path} must participate in shared-shell navigation`);
   assert.equal(entryMode(path, false), "stable", `${path} must open directly without the intro`);
 }
-for (const path of ["/leaderboard", "/codex-reset", "/topics", "/topics/policing", "/topics/unknown/nested"]) {
+for (const path of ["/hot", "/daily", "/daily/2026-11-01", "/daily/archive", "/weekly/2026-W54", "/monthly/2026-13", "/leaderboard", "/codex-reset", "/topics", "/topics/policing", "/topics/unknown/nested"]) {
   assert.equal(parseHomeRoute(path, "").valid, false, `${path} was not selected in README`);
 }
 assert.equal(parseHomeRoute("/all", "").filters.period, "all", "all news browses the whole public archive");

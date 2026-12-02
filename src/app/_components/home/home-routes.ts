@@ -1,5 +1,5 @@
 import { isSectionPath } from "./navigation-config.ts";
-import { dailyRoute } from "../../daily/_route.ts";
+import { reportRoute } from "../../_reports/_route.ts";
 import type { ArticlePeriod, ArticleRegion, ArticleSort } from "../../_lib/home-data";
 
 export type HomeFilters = {
@@ -40,7 +40,7 @@ export function parseHomeRoute(pathname: string, search: string | { toString(): 
   const kind: HomeRoute["kind"] = pathname === "/" ? "home"
     : pathname === "/search" ? "search"
     : pathname === "/all" ? "all"
-    : isSectionPath(pathname) || dailyRoute(pathname) ? "section"
+    : isSectionPath(pathname) || reportRoute(pathname) ? "section"
     : pathname === "/more" ? "section"
     : pathname === "/history" ? "history"
     : pathname === "/starred" ? "starred"

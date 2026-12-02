@@ -282,16 +282,6 @@ function Evaluations({ rows, request, reload }: DataProps & { rows: Evaluation[]
   </>;
 }
 
-type Issue = { key: string; version: number };
-function Daily({ rows, request, reload }: DataProps & { rows: Issue[] }) {
-  return <ul className={styles.rows}>{rows.map(row => <li key={row.key}><details>
-    <summary>{row.key} · 第 {row.version} 版</summary>
-    <Action label="订正并保存旧版本" reload={reload} submit={form => request(`daily/${row.key}/correct`, "POST", {
-      ...reason(form), version: row.version,
-    })}><ReasonField title="订正原因" /></Action>
-  </details></li>)}</ul>;
-}
-
 type Audit = { id: number; actor: string; action: string; subject: string | null; reason: string | null; changes: object | null; created_at: string };
 function AuditLog({ rows }: { rows: Audit[] }) {
   return <ul className={styles.rows}>{rows.map(row => <li key={row.id}><details>
@@ -304,7 +294,7 @@ function AuditLog({ rows }: { rows: Audit[] }) {
 type Dataset = {
   runs: RunData; sources: { rows: SourceRow[] }; content: { rows: ArticleRow[] };
   feedback: { rows: FeedbackRow[]; bans: { source_hash: string; reason: string }[] };
-  daily: { rows: Issue[] }; models: ModelData; evaluations: { rows: Evaluation[] }; audit: { rows: Audit[] };
+  models: ModelData; evaluations: { rows: Evaluation[] }; audit: { rows: Audit[] };
 };
 
 function renderPanel<S extends AdminSection>(section: S, data: Dataset[S], props: DataProps) {
@@ -313,7 +303,6 @@ function renderPanel<S extends AdminSection>(section: S, data: Dataset[S], props
     case "sources": return <Sources {...props} {...(data as Dataset["sources"])} />;
     case "content": return <Content {...props} {...(data as Dataset["content"])} />;
     case "feedback": return <Feedback {...props} {...(data as Dataset["feedback"])} />;
-    case "daily": return <Daily {...props} {...(data as Dataset["daily"])} />;
     case "models": return <Models {...props} {...(data as Dataset["models"])} />;
     case "evaluations": return <Evaluations {...props} {...(data as Dataset["evaluations"])} />;
     case "audit": return <AuditLog {...(data as Dataset["audit"])} />;

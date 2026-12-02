@@ -33,6 +33,6 @@ export default async function StoryPage({ params }: { params: Promise<{ publicId
   if (result.story) return <StoryView key={result.story.publicId} story={result.story} />;
   return <div className={styles.page}><RouteReady />
     <header className={styles.hero}><h1>事件详情</h1></header>
-    <p className={styles.empty} role="status">暂时无法读取事件详情。请稍后刷新，或<Link href="/hot">返回热点榜</Link>。</p>
+    <p className={styles.empty} role="status">暂时无法读取事件详情。请稍后刷新，或<Link href="/">返回精选</Link>。</p>
   </div>;
 }

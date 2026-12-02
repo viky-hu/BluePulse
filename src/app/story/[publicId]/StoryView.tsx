@@ -7,7 +7,7 @@ import { IconArrowLeft } from "../../_components/feed/icons";
 import { PillTabs } from "../../_components/feed/PillTabs";
 import { RouteReady, useMainShell } from "../../_components/home/MainShell";
 import { readSessionSnapshot, saveSessionSnapshot } from "../../_lib/session-restore";
-import { monthDayTime } from "../../hot/_data";
+import { monthDayTime } from "../_shared/time";
 import { HeatChart } from "./HeatChart";
 import type { StoryDetail, StoryReport } from "./story-data";
 import styles from "./story.module.css";
@@ -113,7 +113,7 @@ export function StoryView({ story }: { story: StoryDetail }) {
   const overview = story.digest || story.summary || story.excerpt?.text;
   return <div className={styles.page} data-story-page>
     <RouteReady />
-    <nav className={styles.back} aria-label="位置"><IntentLink href="/hot"><IconArrowLeft size={15} /> 热点榜</IntentLink><span>事件详情</span></nav>
+    <nav className={styles.back} aria-label="位置"><IntentLink href="/"><IconArrowLeft size={15} /> 精选</IntentLink><span>事件详情</span></nav>
     <header className={styles.hero}>
       <div className={styles.meta}>热点事件 <span className={styles.badge} data-status={story.status}>{statusNames[story.status]}</span></div>
       <h1 data-page-title>{story.title}</h1>
@@ -162,7 +162,7 @@ export function StoryView({ story }: { story: StoryDetail }) {
         {observed && <Panel title="为什么热">
           <p>过去 48 小时，已观察到 <b>{story.whyHot.participants48h}</b> 个独立主体参与讨论或报道，最近 6 小时新增 <b>{story.whyHot.newParticipants6h}</b> 个。</p>
           {!story.whyHot.observationComplete && <p className={styles.meta}>部分信源观测不完整，以上仅为已观察到的参与。</p>}
-          <p className={styles.meta}>{story.whyHot.recentReports24h} 篇近期报道 {story.whyHot.rank && <IntentLink href="/hot">· 热点榜第 {story.whyHot.rank} 名</IntentLink>}</p>
+          <p className={styles.meta}>{story.whyHot.recentReports24h} 篇近期报道 </p>
         </Panel>}
         {story.officialReports.length > 0 && <Panel title="官方一手"><ul className={styles.links}>{story.officialReports.slice(0, 5).map(row =>
           <li key={row.id}><span className={styles.meta}>{row.source.name}</span><IntentLink href={`/articles/${row.id}`}>{row.title}</IntentLink></li>)}</ul>

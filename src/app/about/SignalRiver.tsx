@@ -232,7 +232,7 @@ export function SignalRiver({
       const p = L.paper;
       if (x >= p.x - 8 && x <= p.x + p.w + 8 && y >= p.y - 8 && y <= p.y + p.h + 8) {
         hover = { s: null, bundle: null, paper: true };
-        place(x, y, "警务科技日报", "汇成一份，集中阅读 · 成刊能力建设中");
+        place(x, y, "警务科技周报", "周报与月报，集中回顾 · 成刊能力建设中");
         redraw();
         return;
       }

@@ -10,7 +10,6 @@ import { selectAllFilter } from "../../all/_data";
 import { FeedToolbar } from "../feed/FeedToolbar";
 import { RequestErrorDetails } from "../feed/RequestErrorDetails";
 import { FeaturedTimeline } from "./Timeline";
-import { HotTopics } from "./HotTopics";
 import { emptyFeaturedFeed, getCachedFeaturedFeed, invalidateFeaturedFeed, loadFeaturedFeed, requestTimeline, TimelineRequestError, type FeaturedFeedData } from "./_cache";
 import { appendTimeline, fromTimeline, parseTimeline, timelineFilters } from "./_data";
 import styles from "../feed/feed.module.css";
@@ -93,7 +92,6 @@ export function FeaturedFeed() {
       {(feed.status === "error" || feed.status === "unavailable") && <div role="alert">{state(feed.status === "unavailable" ? "精选服务尚未接入" : "精选暂时无法载入", feed.status === "unavailable" ? "精选时间线服务尚未接入。" : "暂时无法获取资讯，请稍后重试。", <button type="button" onClick={retryFeed}>重试</button>, feed.status === "error" ? <RequestErrorDetails message={feed.error} /> : undefined)}</div>}
       {feed.status === "category-unavailable" && <div role="status">{state("分类暂不可用", "这个筛选下暂时没有可用内容。", <Link href={buildHomeHref("/", selectAllFilter(filters, "all"), { mock: shell.mock })}>浏览全部精选</Link>)}</div>}
       {visible?.feed.status === "ready" && visible.list && <>
-        {!visible.list.filters.region && !visible.list.filters.topic && visible.list.hot && <HotTopics entries={visible.list.hot} />}
         {!visible.list.cards.length ? state("这个筛选下还没有精选内容", "已发布的新闻可在全部动态查看。", <Link href={buildHomeHref("/all", selectAllFilter(filters, "all"), { mock: shell.mock })}>浏览全部动态</Link>) : <FeaturedTimeline key={`${visible.feed.key}:${visible.generation}`} scopeKey={visible.feed.key} start={visible.list} taxonomy={visible.feed.taxonomy} active={feed.status === "ready" && shell.active} />}
       </>}
     </div>

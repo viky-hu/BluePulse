@@ -26,12 +26,6 @@ test("timeline dates are anchored by the server rather than the representative a
   ]);
   assert.deepEqual(groups.map(g => [g.day, g.cards.map(c => c.key)]), [["2026-10-30", ["a"]], ["2026-10-29", ["b"]]]);
 });
-test("hot destinations preserve story first, then article, then ranking", () => {
-  assert.ok(data);
-  assert.equal(data.hotHref({ storyPublicId: "event-1", itemId: "article-1" }), "/story/event-1");
-  assert.equal(data.hotHref({ storyPublicId: null, itemId: "article-1" }), "/articles/article-1");
-  assert.equal(data.hotHref({ storyPublicId: null, itemId: null }), "/hot");
-});
 test("missing day totals and malformed data are errors rather than fabricated empty feeds", () => {
   assert.ok(data);
   const filters = { region: "", topic: "" };

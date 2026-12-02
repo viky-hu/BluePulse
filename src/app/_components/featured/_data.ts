@@ -1,6 +1,6 @@
 // AIHOT publication/timeline.ts and features/feed/Timeline.tsx adaptation (MIT).
 // Copyright (c) 2026 数字生命卡兹克. See THIRD_PARTY_NOTICES.md.
-import type { HotStripEntry, TimedTimeline, TimelineCard, TimelineFilters, TimelineListState, TimelineResponse } from "../../_lib/feed-types";
+import type { TimedTimeline, TimelineCard, TimelineFilters, TimelineListState, TimelineResponse } from "../../_lib/feed-types";
 
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -18,9 +18,6 @@ export function timelineParams(filters: TimelineFilters, cursor?: string | null)
   return params;
 }
 export function timelineUrl(filters: TimelineFilters, cursor?: string | null) { return `/api/bluepulse/site/timeline?${timelineParams(filters, cursor)}`; }
-export function hotHref(entry: Pick<HotStripEntry, "storyPublicId" | "itemId">) {
-  return entry.storyPublicId ? `/story/${encodeURIComponent(entry.storyPublicId)}` : entry.itemId ? `/articles/${encodeURIComponent(entry.itemId)}` : "/hot";
-}
 export function groupTimeline(cards: TimelineCard[]) {
   const days: { day: string; cards: TimelineCard[] }[] = [];
   for (const card of cards) {

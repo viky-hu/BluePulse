@@ -16,14 +16,14 @@ const check = name => { checks.push(name); console.log(`PASS ${name}`); };
 try {
   await mkdir(artifactDir, { recursive: true });
   for (let i = 0; i < 100; i++) {
-    try { if ((await fetch(`${origin}/hot`)).ok) break; } catch {}
+    try { if ((await fetch(`${origin}/weekly`)).ok) break; } catch {}
     if (i === 99) throw Error(serverLog);
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1360, height: 760 } });
   page.on("pageerror", error => browserErrors.push(error.message));
-  await page.goto(`${origin}/hot`);
+  await page.goto(`${origin}/weekly`);
   await page.waitForSelector('[data-entry="stable"] [data-phase="idle"]');
   const sidebar = page.locator('[data-home-sidebar]'), search = sidebar.locator('a[href^="/search"]');
   const header = page.locator('[data-mobile-header]'), tabs = page.locator('[data-mobile-tabs]');
@@ -55,8 +55,8 @@ try {
   }
   assert.equal(await header.isVisible(), true);
   assert.equal(await tabs.isVisible(), true);
-  assert.deepEqual(await tabs.locator("a").allTextContents(), ["精选", "全部", "热点", "日报", "更多"]);
-  assert.equal(await tabs.locator('a[aria-current="page"]').textContent(), "热点");
+  assert.deepEqual(await tabs.locator("a").allTextContents(), ["精选", "全部", "AI周报", "更多"]);
+  assert.equal(await tabs.locator('a[aria-current="page"]').textContent(), "AI周报");
   for (const link of await tabs.locator("a").all()) assert.equal(await link.isVisible(), true);
   for (const surface of [header, tabs]) {
     assert.equal(await surface.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);

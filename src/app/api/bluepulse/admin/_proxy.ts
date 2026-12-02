@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const routes = {
   GET: [
-    /^(session|sources|content|feedback|runs|models|evaluations|daily|audit)$/,
+    /^(session|sources|content|feedback|runs|models|evaluations|audit)$/,
     new RegExp(`^sources/${UUID}(?:/runs)?$`),
     new RegExp(`^content/${UUID}$`),
     /^feedback\/[1-9][0-9]*(?:\/screenshot)?$/,
@@ -16,7 +16,6 @@ const routes = {
     /^feedback\/[1-9][0-9]*\/erase$/,
     /^receipts\/[a-f0-9]{64}\/release$/,
     /^models\/(prefilter|score|structure|understand|summarize|group|groupReview|digest|translate)$/,
-    /^daily\/\d{4}-\d{2}-\d{2}\/correct$/,
   ],
   PATCH: [new RegExp(`^sources/${UUID}$`), /^feedback\/[1-9][0-9]*$/],
   DELETE: [/^feedback-bans\/[a-f0-9]{64}$/],

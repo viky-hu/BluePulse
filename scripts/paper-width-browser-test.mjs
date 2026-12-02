@@ -23,13 +23,13 @@ async function bounds(page) {
   });
 }
 try {
-  for (let n = 0; n < 100; n++) { try { if ((await fetch(`${origin}/daily`)).ok) break; } catch {} if (n === 99) throw Error(log); await new Promise(resolve => setTimeout(resolve, 100)); }
+  for (let n = 0; n < 100; n++) { try { if ((await fetch(`${origin}/weekly`)).ok) break; } catch {} if (n === 99) throw Error(log); await new Promise(resolve => setTimeout(resolve, 100)); }
   await mkdir(artifacts, { recursive: true }); browser = await chromium.launch({ headless: true });
   for (const spec of [{ width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 768, height: 900 }, { width: 769, height: 900 }, { width: 1000, height: 900 }, { width: 1440, height: 900, reducedMotion: 'reduce' }]) {
     const context = await browser.newContext({ viewport: { width: spec.width, height: spec.height }, reducedMotion: spec.reducedMotion ?? 'no-preference' });
     await context.addInitScript(() => { localStorage.setItem('blue-pulse-entry-complete-v1:mock', '1'); });
     const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
-    const pages = [1440, 1920, 390].includes(spec.width) && !spec.reducedMotion ? ['/', '/all', '/hot', '/starred', '/about', '/changelog', '/feedback', '/search', '/history', '/articles', '/entities', '/daily', '/agent', '/story/demo-event-1'] : ['/hot'];
+    const pages = [1440, 1920, 390].includes(spec.width) && !spec.reducedMotion ? ['/', '/all', '/all', '/starred', '/about', '/changelog', '/feedback', '/search', '/history', '/articles', '/entities', '/weekly', '/agent', '/story/demo-event-1'] : ['/all'];
     for (const path of pages) {
       await page.goto(`${origin}${path}?mock=1`); await ready(page);
       const b = await bounds(page);
@@ -37,12 +37,12 @@ try {
       assert.ok(b.overflow <= 1, `${spec.width} ${path} overflow ${b.overflow}`);
       if (spec.width <= 768) { assert.ok(Math.abs(b.paper.x - 18) < .2); assert.ok(Math.abs(b.paper.width - (spec.width - 36)) < .2); assert.ok(Math.abs(b.paper.x - b.green.x - 8) < .2); }
       else { assert.ok(b.paper.x - b.menu.right >= 15.8); assert.ok(Math.abs(b.paper.x - b.green.x - spec.width * .025) < .2); assert.ok(Math.abs(b.green.right - b.paper.right - spec.width * .02) < .2); }
-      if (path === '/hot') { const want = { 1440: 943.6, 1920: 1291.8, 390: 324 }[spec.width]; if (want) assert.ok(Math.abs(b.contentWidth - want) < 2, `${spec.width} content ${b.contentWidth}`); }
+      if (path === '/all') { const want = { 1440: 943.6, 1920: 1291.8, 390: 324 }[spec.width]; if (want) assert.ok(Math.abs(b.contentWidth - want) < 2, `${spec.width} content ${b.contentWidth}`); }
       if (path === '/about') {
         await page.waitForFunction(() => { const c = document.querySelector('[data-signal-river] canvas'); return c && c.width > 0 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); });
         await page.waitForTimeout(2200);
       }
-      if (['/all', '/hot', '/about'].includes(path) && [1440, 1920, 390].includes(spec.width) && !spec.reducedMotion) { await page.waitForTimeout(250); await page.screenshot({ path: `${artifacts}/${spec.width}-${path.slice(1)}.png` }); }
+      if (['/all', '/all', '/about'].includes(path) && [1440, 1920, 390].includes(spec.width) && !spec.reducedMotion) { await page.waitForTimeout(250); await page.screenshot({ path: `${artifacts}/${spec.width}-${path.slice(1)}.png` }); }
       pass(`${spec.width}${spec.reducedMotion ? ' reduced' : ''} ${path}: frame, safe edges, no horizontal overflow`);
     }
     await context.close();

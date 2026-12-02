@@ -47,7 +47,7 @@ function Maker() {
       <div className={styles.prose}>
         <p>前端内容感谢<a href="https://github.com/KKKKhazix/AIHOT" target="_blank" rel="noreferrer">数字生命卡兹克</a>提供大量开源架构～</p>
         <p>我们希望把散落在不同地区、不同语言里的公开警务科技资讯，整理成更容易阅读、查找和回溯的资料。既关注技术的新进展，也关心它在实际工作中怎样使用。</p>
-        <p>网站会持续完善资讯采集与中文整理，逐步补上事件追踪和日报。每条信息都尽量留住出处；有疑问时，可以回到原始材料核对。</p>
+        <p>网站会持续完善资讯采集与中文整理，逐步补上事件追踪与周月报阅读。每条信息都尽量留住出处；有疑问时，可以回到原始材料核对。</p>
         <p className={styles.muted}>它一直在改，改了什么都写在<Link href={href("/changelog")}>更新日志</Link>里；有想法、遇到问题，可以通过右侧或下方二维码联系我们，也可以先看看<Link href={href("/feedback")}>反馈页</Link>的当前状态。</p>
       </div>
     </div>
@@ -105,12 +105,12 @@ export function AboutPulse() {
     setAt(index => (index + 1) % latest.length);
   }, [latest.length]);
 
-  const values = [stats?.sources, stats?.items, stats?.selected, stats?.dailies];
+  const values = [stats?.sources, stats?.items, stats?.selected, null];
   const kindNote = stats ? Object.entries(stats.sourceKinds).filter(([, n]) => n > 0).map(([kind, n]) => `${KIND[kind] ?? kind} ${n}`).join(" · ") : "";
   const notes = [kindNote,
     stats?.day.collected != null ? `过去 24 小时收进 ${stats.day.collected.toLocaleString("en-US")} 条` : "",
     stats?.day.selected != null ? `过去 24 小时 ${stats.day.selected} 条进了精选` : "",
-    "日报及 RSS、API、MCP 订阅能力建设中",
+    "周报、月报阅读服务建设中",
   ];
   const item = latest.length ? latest[at % latest.length] : undefined;
 
@@ -146,7 +146,7 @@ export function AboutPulse() {
       </div>
       <div className={styles.actions}>
         <Link href={href("/")} className={styles.primary}>看今天的精选 <span aria-hidden="true">→</span></Link>
-        <Link href={href("/daily")} className={styles.secondary}>读最新日报</Link>
+        <Link href={href("/weekly")} className={styles.secondary}>读最新周报</Link>
       </div>
     </header>
 
@@ -159,7 +159,7 @@ export function AboutPulse() {
       <SignalRiver sources={stats?.sampleSources ?? NO_SOURCES} focus={focus} onArrive={onArrive}>
         <Latest item={item} placement="beside" />
       </SignalRiver>
-      <p className={styles.srOnly}>示意图：每条线代表一个信源；线汇成束，代表同一件事的多篇报道；经过精选闸门，只有少数几束通过，汇入日报。此图不是实时处理记录。</p>
+      <p className={styles.srOnly}>示意图：每条线代表一个信源；线汇成束，代表同一件事的多篇报道；经过精选闸门，只有少数几束通过，汇入周报与月报。此图不是实时处理记录。</p>
       <Latest item={item} placement="below" />
       <ol className={styles.stages}>
         {ABOUT.steps.map((stage, i) => <li key={stage.title} tabIndex={0} data-about-stage={i} data-focused={focus === i}
@@ -170,7 +170,7 @@ export function AboutPulse() {
           {notes[i] && <p className={styles.stageNote}>{notes[i]}</p>}
         </li>)}
       </ol>
-      <p className={styles.workflowNote}>从采集到成刊，是我们正在逐步完善的工作流程。自动归组、事件热点与日报尚在建设中；当前可从精选和全部动态开始阅读。</p>
+      <p className={styles.workflowNote}>从采集到成刊，是我们正在逐步完善的工作流程。周报、月报服务尚在建设中；当前可从精选和全部动态开始阅读。</p>
     </section>
 
     <Maker />

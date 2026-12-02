@@ -13,7 +13,7 @@ const origin = `http://127.0.0.1:${port}`;
 const artifactDir = "test-results/pulse-sidebar";
 const starredKey = "blue-pulse-starred-items-v1", enteredKey = "blue-pulse-entry-complete-v1";
 const first = MOCK_HOME_DATA.articles[0];
-const menuPages = [["/all", "全部动态"], ["/hot", "热点榜"], ["/daily", "AI日报"], ["/starred", "收藏"], ["/agent", "Agent 接入"], ["/about", /国内外警务科技每天都有新动静/], ["/changelog", "更新日志"], ["/feedback", "说说你的想法"]];
+const menuPages = [["/all", "全部动态"], ["/weekly", /警务科技周报/], ["/starred", "收藏"], ["/agent", "Agent 接入"], ["/about", /关注国内外警务科技进展/], ["/changelog", "更新日志"], ["/feedback", "说说你的想法"]];
 const feedQueries = [];
 let articleOnline = true, availabilityOnline = true, feedRequests = 0, detailRequests = 0;
 const withdrawn = new Set();
@@ -108,7 +108,7 @@ try {
     await geometry(page, width, height);
     const sidebar = page.locator('[data-home-sidebar]');
     assert.deepEqual(await sidebar.locator('nav h2').allTextContents(), ["内容", "更多"]);
-    assert.deepEqual(await sidebar.locator('nav a').allTextContents(), ["精选", "全部动态", "热点榜", "AI日报", "收藏", "Agent 接入", "关于", "更新日志", "反馈"]);
+    assert.deepEqual(await sidebar.locator('nav a').allTextContents(), ["精选", "全部动态", "AI周报", "收藏", "Agent 接入", "关于", "更新日志", "反馈"]);
     assert.equal(await sidebar.locator('a[href^="/history"]').count(), 0);
     assert.equal(await sidebar.locator('a[href^="/starred"]').count(), 1);
     if (mode === "mobile") {
@@ -169,8 +169,8 @@ try {
     if (mode === "desktop") {
       await page.evaluate(() => { window.__planes = document.querySelector('[data-main-scene]'); });
       await page.locator('aside a[href="/search?mock=1"]').click(); await pause(40);
-      await page.locator('aside a[href="/hot?mock=1"]').click(); await pause(40);
-      await page.locator('aside a[href="/daily?mock=1"]').click(); await settled(page, "/daily");
+      await page.locator('aside a[href="/all?mock=1"]').click(); await pause(40);
+      await page.locator('aside a[href="/weekly?mock=1"]').click(); await settled(page, "/weekly");
       assert.equal(await page.evaluate(() => window.__planes === document.querySelector('[data-main-scene]')), true);
       check("desktop: rapid navigation queues latest destination and keeps shared scene");
       await menu(page, "/");
@@ -250,7 +250,7 @@ try {
   assert.equal(feedRequests, prefetchedFeedRequests + 1, "returning to the original query should reuse its distinct fresh feed");
   const queryVariantFeedRequests = feedRequests;
   check("query parameters use independent feed cache entries");
-  await page.locator('aside a[href="/hot"]').click(); await settled(page, "/hot");
+  await page.locator('aside a[href="/all"]').click(); await settled(page, "/all");
   await observeLoading(); await allMenuLink.click(); await settled(page, "/all");
   assert.equal(feedRequests, queryVariantFeedRequests, "a fresh menu page revisit should reuse its feed");
   assert.equal(await page.evaluate(() => window.__pulseLoadingSeen), false, "a fresh menu page revisit should not show an intermediate loading state");
@@ -288,10 +288,10 @@ try {
   await page.getByRole("button", { name: "搜索资讯", exact: true }).click();
   await page.waitForURL(url => url.searchParams.get("q") === "slow");
   await page.locator('[data-navigation-progress][data-visible="true"]').waitFor();
-  await page.locator('aside a[href="/hot"]').click();
-  await page.locator('aside a[href="/daily"]').click(); await settled(page, "/daily");
-  await pause(850); assert.equal(new URL(page.url()).pathname, "/daily");
-  await page.getByRole("heading", { level: 1, name: "AI日报", exact: true }).waitFor(); check("navigation while HTTP response is pending shows feedback and retains latest destination");
+  await page.locator('aside a[href="/all"]').click();
+  await page.locator('aside a[href="/weekly"]').click(); await settled(page, "/weekly");
+  await pause(850); assert.equal(new URL(page.url()).pathname, "/weekly");
+  await page.getByRole("heading", { level: 2, name: /周报服务尚未接入|周报暂时无法载入/ }).waitFor(); check("navigation while HTTP response is pending shows feedback and retains latest destination");
   await page.goto(`${origin}/all`); await settled(page, "/all");
   assert.equal(await page.getByRole("combobox", { name: "时间范围" }).inputValue(), "30d");
   assert.equal(new URLSearchParams(feedQueries.at(-1)).get("period"), "30d");
@@ -305,15 +305,15 @@ try {
   assert.equal(await page.getByRole("combobox", { name: "排列方式" }).inputValue(), "importance");
   assert.equal(await page.getByRole("textbox", { name: "搜索关键词" }).inputValue(), "pages");
   check("all news uses existing HTTP contract, 30-day default, query filters and cursors");
-  for (const [path, heading] of menuPages.filter(([path]) => path !== "/all")) {
+  for (const [path, heading] of menuPages.filter(([path]) => path !== "/all" && path !== "/weekly")) {
     await page.goto(`${origin}${path}`); await settled(page, path); await page.reload(); await settled(page, path);
     assert.equal(await page.getByRole("heading", { level: 1, name: heading, exact: true }).count(), 1);
     assert.equal(await page.locator('[data-scroll-cue-shell]').count(), 0);
   }
   check("new section deep links and refresh open stable without intro");
-  await page.goto(`${origin}/hot`); await settled(page, "/hot");
-  await page.locator('aside a[href="/daily"]').click(); await settled(page, "/daily");
-  await page.goBack(); await settled(page, "/hot"); await page.goForward(); await settled(page, "/daily");
+  await page.goto(`${origin}/all`); await settled(page, "/all");
+  await page.locator('aside a[href="/weekly"]').click(); await settled(page, "/weekly");
+  await page.goBack(); await settled(page, "/all"); await page.goForward(); await settled(page, "/weekly");
   const [menuTab] = await Promise.all([deep.waitForEvent("page"), page.locator('aside a[href="/all"]').click({ modifiers: ["Control"] })]);
   await menuTab.waitForLoadState(); await settled(menuTab, "/all"); await menuTab.close();
   check("new menu URLs support back, forward and Control-click in a new tab");

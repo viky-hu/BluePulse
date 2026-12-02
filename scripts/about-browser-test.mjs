@@ -100,7 +100,7 @@ try {
   await page.goto(`${origin}/about?mock=1`); await settled(page);
   await page.locator('[data-about-status="mock"]').waitFor();
   assert.equal(requests.filter(url => url === "/api/v1/site/stats").length, beforeMock);
-  assert.equal(await page.locator("[data-about-figure]").count(), 4);
+  assert.equal(await page.locator("[data-about-figure]").count(), 3);
   assert.equal(await page.locator("h1").evaluate(el => getComputedStyle(el).fontWeight), "700");
   assert.ok(await page.locator("h1").evaluate(el => parseFloat(getComputedStyle(el).fontSize) < 40));
   check("explicit mock is isolated, shows figures and applies smaller bold display type");
@@ -118,7 +118,7 @@ try {
   await moveTo(page, model.w * .55, model.bundles[0].y);
   assert.match(await tip.textContent(), /同一件事/);
   await moveTo(page, model.paper.x + model.paper.w / 2, model.paper.y + model.paper.h / 2);
-  assert.match(await tip.textContent(), /警务科技日报/);
+  assert.match(await tip.textContent(), /警务科技周报/);
   const tipBox = await tip.boundingBox(), riverBox = await diagram.boundingBox();
   assert.ok(tipBox.x >= riverBox.x && tipBox.x + tipBox.width <= riverBox.x + riverBox.width + 1);
   assert.ok(tipBox.y + tipBox.height <= riverBox.y + riverBox.height + 1);
@@ -163,10 +163,10 @@ try {
   assert.equal(await page.evaluate(() => window.__departedRiver.__paintCount ?? 0), unmountedCount);
   check("leaving about stops painting its detached canvas");
   await page.goBack(); await settled(page);
-  await page.getByRole("link", { name: "读最新日报", exact: true }).click(); await settled(page, "/daily");
+  await page.getByRole("link", { name: "读最新周报", exact: true }).click(); await settled(page, "/weekly");
   assert.match(page.url(), /mock=1/);
   await page.goBack(); await settled(page);
-  await page.goForward(); await settled(page, "/daily");
+  await page.goForward(); await settled(page, "/weekly");
   await page.goBack(); await settled(page);
   const articleLink = page.locator("[data-about-latest]:visible");
   const articleHref = await articleLink.getAttribute("href");
@@ -175,7 +175,7 @@ try {
   assert.ok(await page.locator("h1").textContent());
   await page.goBack(); await settled(page);
   await page.reload(); await settled(page);
-  check("featured, daily and mock article links keep query state; Back and refresh remain usable");
+  check("featured, weekly and mock article links keep query state; Back and refresh remain usable");
 
   await page.getByRole("heading", { name: "如果觉得有点用，欢迎加入", exact: true }).scrollIntoViewIfNeeded();
   const qrImages = page.locator('img[src^="/contact/"]');
@@ -222,7 +222,7 @@ try {
   assert.equal(await page.locator("[data-signal-river] canvas").evaluate(el => el.__paintCount ?? 0), stillCount);
   const stillModel = await modelFor(page, 100);
   await moveTo(page, stillModel.paper.x + 4, stillModel.paper.y + 4);
-  assert.match(await tip.textContent(), /日报/);
+  assert.match(await tip.textContent(), /周报/);
   await page.screenshot({ path: `${artifacts}/reduced-motion.png` });
   check("reduced motion draws a coherent still river and keeps hover usable");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -233,7 +233,7 @@ try {
     const expected = state === "missing" ? "missing" : state === "error" || state === "invalid" ? "error" : "ready";
     await page.locator(`[data-about-status="${expected}"]`).waitFor(); await settled(page);
     assert.equal(await page.getByText("演示数据 · 仅用于流程交互预览", { exact: true }).count(), 0);
-    assert.equal(await page.locator("[data-about-figure]").count(), expected !== "ready" ? 0 : state === "partial" ? 3 : 4);
+    assert.equal(await page.locator("[data-about-figure]").count(), expected !== "ready" ? 0 : 3);
     if (state === "empty") assert.equal(await page.locator("[data-about-latest]").count(), 0);
     if (expected === "error") {
       mode = "complete";

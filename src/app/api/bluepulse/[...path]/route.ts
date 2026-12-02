@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isDailyDate, isDailyMonth } from "../../../daily/_route.ts";
+import { isReportKey } from "../../../_reports/_route.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -12,14 +12,14 @@ type RouteContext = {
 };
 
 function isAllowedPath(path: string[]): boolean {
-  if (path[0] === "site" && path[1] === "reports" && path[2] === "daily") {
-    return path.length === 3 || (path.length === 4 && (path[3] === "latest-page" || isDailyDate(path[3]))) || (path.length === 5 && ((path[3] === "navigation" && isDailyDate(path[4])) || (path[3] === "months" && isDailyMonth(path[4]))));
+  if (path[0] === "site" && path[1] === "reports" && (path[2] === "weekly" || path[2] === "monthly")) {
+    const kind = path[2];
+    return (path.length === 4 && (path[3] === "latest-page" || isReportKey(kind, path[3]))) || (path.length === 5 && path[3] === "navigation" && isReportKey(kind, path[4]));
   }
   if (path.length === 3 && path[0] === "articles" && ARTICLE_ID_PATTERN.test(path[1]) && ["markdown", "poster.png", "og.png"].includes(path[2])) return true;
   if (path.length === 3 && path[0] === "site" && path[1] === "stories" && ARTICLE_ID_PATTERN.test(path[2])) return true;
   if (path.length === 4 && path[0] === "site" && path[1] === "media" && ARTICLE_ID_PATTERN.test(path[2]) && /^[0-8]$/.test(path[3])) return true;
   if (path.length === 4 && path[0] === "site" && path[1] === "stories" && /^[a-zA-Z0-9_-]{1,80}$/.test(path[2]) && path[3] === "followups") return true;
-  if (path.length === 2 && path[0] === "site" && path[1] === "hot") return true;
   if (path.length === 2 && path[0] === "site" && path[1] === "timeline") return true;
   if (path.length === 4 && path[0] === "site" && path[1] === "groups" && /^[a-zA-Z0-9_-]{1,80}$/.test(path[2]) && path[3] === "reports") return true;
   if (path.length === 2 && path[0] === "site" && path[1] === "stats") {

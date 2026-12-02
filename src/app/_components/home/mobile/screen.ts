@@ -1,11 +1,10 @@
 // Adapted from AIHOT components/shell/{nav,screens,TabBar}.ts(x), MIT.
 // Copyright (c) 2026 数字生命卡兹克. See THIRD_PARTY_NOTICES.md.
-export type MobileTabKey = "featured" | "all" | "hot" | "daily" | "more";
+export type MobileTabKey = "featured" | "all" | "reports" | "more";
 export const MOBILE_TABS: readonly { key: MobileTabKey; href: string; label: string; icon: "bolt" | "list" | "flame" | "doc" | "more" }[] = [
   { key: "featured", href: "/", label: "精选", icon: "bolt" },
   { key: "all", href: "/all", label: "全部", icon: "list" },
-  { key: "hot", href: "/hot", label: "热点", icon: "flame" },
-  { key: "daily", href: "/daily", label: "日报", icon: "doc" },
+  { key: "reports", href: "/weekly", label: "AI周报", icon: "doc" },
   { key: "more", href: "/more", label: "更多", icon: "more" },
 ];
 
@@ -14,8 +13,7 @@ export function mobileScreen(pathname: string): { tab?: MobileTabKey; fallback: 
   const base = { fallback: "more" as const, toolbar };
   if (pathname === "/") return { ...base, tab: "featured", title: "精选" };
   if (pathname === "/all" || pathname === "/articles") return { ...base, tab: "all", title: "全部动态" };
-  if (/^\/(hot|story)(\/|$)/.test(pathname)) return { ...base, tab: "hot", title: "热点榜" };
-  if (/^\/daily(\/|$)/.test(pathname)) return { ...base, tab: "daily", title: "日报" };
+  if (/^\/(weekly|monthly)(\/|$)/.test(pathname)) return { ...base, tab: "reports", title: pathname.startsWith("/monthly") ? "AI月报" : "AI周报" };
   const titles: Record<string, string> = {
     "/more": "更多", "/starred": "收藏", "/history": "浏览历史", "/agent": "Agent 接入",
     "/about": "关于 Pulse", "/changelog": "更新日志", "/feedback": "反馈",

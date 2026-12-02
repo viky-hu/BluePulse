@@ -39,7 +39,7 @@ try {
     assert.equal(await page.getByRole('button',{name:'打开菜单',exact:true}).count(),0);
     assert.equal(await page.locator('[data-home-sidebar]').isVisible(),false);
     assert.equal(await tab(page,'精选').getAttribute('aria-current'),'page');
-    assert.equal(await page.locator('[data-mobile-tabs] a').count(),5);
+    assert.equal(await page.locator('[data-mobile-tabs] a').count(),4);
     const b=await geometry(page,390);
     for(const k of ['x','y','width','height'])assert.ok(Math.abs(b.paper[k]-b.frame[k])<.2,k);
     assert.equal(b.paper.x,6);assert.equal(b.paper.width,378);assert.equal(b.paper.y,56);assert.equal(b.paper.bottom,b.tabs.y-8);
@@ -47,7 +47,7 @@ try {
     assert.ok(b.overflow<=1&&b.windowOverflow<=1);
     await shot(page,`390-home${reduced?'-reduced':''}`);
     assert.equal(await page.evaluate(()=>window.__entrySamples.some(s=>s.entry==='intro'||s.intro||s.menu&&s.menu!=='none')),false);
-    pass(`${reduced?'reduced':'normal'}: first mobile paint, full green, 6px paper, five tabs, no intro/sidebar`);
+    pass(`${reduced?'reduced':'normal'}: first mobile paint, full green, 6px paper, four tabs, no intro/sidebar`);
     await tab(page,'全部').click();await ready(page,'/all');
     assert.equal(await page.getByRole('navigation',{name:'筛选',exact:true}).isVisible(),false);
     await page.getByRole('button',{name:'筛选',exact:true}).click();
@@ -76,23 +76,23 @@ try {
     pass(`${reduced?'reduced':'normal'}: repeat tab scrolls p0; search tab survives history and reload`);
     await tab(page,'全部').click();await ready(page,'/all');
     const filterPoint=await page.getByRole('button',{name:'筛选',exact:true}).boundingBox();
-    await tab(page,'热点').click();
+    await tab(page,'AI周报').click();
     await page.mouse.click(filterPoint.x+filterPoint.width/2,filterPoint.y+filterPoint.height/2);
     assert.equal(await page.getByRole('dialog',{name:'筛选',exact:true}).count(),0,'outgoing toolbar cannot open a filter during a tab transition');
-    await ready(page,'/hot');
+    await ready(page,'/weekly');
     pass(`${reduced?'reduced':'normal'}: outgoing toolbar cannot reopen filters during tab change`);
-    await tab(page,'日报').click();await ready(page,'/daily');
-    const kind=page.locator('[data-mobile-header]').getByRole('navigation',{name:'切换日报、周报、月报'});
-    assert.equal(await kind.getByRole('tab',{name:'周报',exact:true}).isDisabled(),true);
-    assert.equal(await kind.getByRole('tab',{name:'月报',exact:true}).isDisabled(),true);
-    assert.equal((await kind.getByRole('link',{name:'日报',exact:true}).boundingBox()).height,44);
-    assert.equal(await kind.getByRole('link',{name:'日报',exact:true}).locator('span[aria-hidden]').evaluate(el=>el.getBoundingClientRect().height),32);
+    await tab(page,'AI周报').click();await ready(page,'/weekly');
+    const kind=page.locator('[data-mobile-header]').getByRole('navigation',{name:'切换周报、月报'});
+    assert.equal((await kind.getByRole('link',{name:'周报',exact:true}).boundingBox()).height,44);
+    await kind.getByRole('link',{name:'月报',exact:true}).click();await ready(page,'/monthly');
+    assert.equal(await tab(page,'AI周报').getAttribute('aria-current'),'page');
+    await kind.getByRole('link',{name:'周报',exact:true}).click();await ready(page,'/weekly');
     await page.getByRole('button',{name:'本期目录',exact:true}).click();
     const outline=page.getByRole('dialog',{name:'本期目录',exact:true});await outline.waitFor();
     await outline.getByRole('link').first().click();await outline.waitFor({state:'hidden'});assert.ok(await page.evaluate(()=>location.hash.length>1));
-    await shot(page,`390-daily${reduced?'-reduced':''}`);
-    await page.goto(`${origin}/daily/archive?mock=1`);await ready(page,'/daily/archive');await tab(page,'日报').click();await ready(page,'/daily');
-    pass(`${reduced?'reduced':'normal'}: daily compact switch, outline anchor and tab-root navigation`);
+    await shot(page,`390-weekly${reduced?'-reduced':''}`);
+    await page.goto(`${origin}/weekly/2026-W43?mock=1`);await ready(page,'/weekly/2026-W43');await tab(page,'AI周报').click();await ready(page,'/weekly');
+    pass(`${reduced?'reduced':'normal'}: weekly/monthly switching, outline anchor and tab-root navigation`);
     await page.goto(`${origin}/articles/4ed2a8d4-efb7-4ce6-8a43-4ee36f27d001?mock=1`);await ready(page,'/articles/4ed2a8d4-efb7-4ce6-8a43-4ee36f27d001');
     assert.equal(await page.locator('[data-mobile-tabs]').count(),0);assert.equal(await page.locator('[data-mobile-header]').isVisible(),false);
     assert.equal(await page.getByRole('navigation',{name:'阅读工具',exact:true}).isVisible(),true);
@@ -117,7 +117,7 @@ try {
   const responsive=await browser.newContext({viewport:{width:320,height:640}});const page=current=await responsive.newPage();page.on('pageerror',e=>errors.push(e.message));
   for(const width of [320,768,769,1440]){
     await page.setViewportSize({width,height:width===1440?900:640});
-    for(const path of ['/all','/daily','/hot','/more','/about']){
+    for(const path of ['/all','/weekly','/monthly','/more','/about']){
       await page.goto(`${origin}${path}?mock=1`);await ready(page,path);
       assert.equal(await page.locator('[data-home-sidebar]').isVisible(),width>768);
       assert.equal(await page.locator('[data-mobile-tabs]').isVisible(),width<=768);

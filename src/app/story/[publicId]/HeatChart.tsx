@@ -2,8 +2,8 @@
 // AIHOT features/story/HeatChart.tsx (MIT). Copyright (c) 2026 数字生命卡兹克.
 import { useId, useMemo, useState } from "react";
 import { PillTabs } from "../../_components/feed/PillTabs";
-import { monthDayTime } from "../../hot/_data";
-import { areaPath, curvePath, type Pt } from "../../hot/curve";
+import { monthDayTime } from "../_shared/time";
+import { areaPath, curvePath, type Pt } from "../_shared/curve";
 import type { HeatPoint } from "./story-data";
 import styles from "./story.module.css";
 

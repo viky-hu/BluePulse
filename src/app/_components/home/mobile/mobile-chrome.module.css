@@ -33,7 +33,7 @@
     box-shadow: 0 -1px 0 rgb(32 42 48 / 10%);
     backdrop-filter: blur(18px) saturate(1.5);
   }
-  .tabGrid { display: grid; max-width: 640px; height: 50px; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-inline: auto; }
+  .tabGrid { display: grid; max-width: 640px; height: 50px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-inline: auto; }
   .tab { position: relative; display: flex; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: 2px; color: #626e72; font-size: 10.5px; line-height: 1.25; text-decoration: none; transition: color 150ms; -webkit-tap-highlight-color: transparent; }
   .tab > svg { width: 23px; height: 23px; flex: none; }
   .tab[aria-current="page"] { color: #176b75; font-weight: 600; }
