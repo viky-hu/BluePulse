@@ -1,3 +1,4 @@
+import { INTRO_COLORS } from "./intro-config";
 import {
   getWhitePaperHeadlineLines,
   getWhitePaperStapleGeometry,
@@ -9,45 +10,71 @@ import styles from "./intro.module.css";
 interface WhitePaperProps {
   article: WhitePaperArticle;
   layout: WhitePaperLayout;
+  surfaceWidth?: number;
   shadowFilterId?: string;
   paperFill?: string;
   animated?: boolean;
   renderSurface?: boolean;
 }
 
-const BODY_LINE_LENGTHS = [0.9, 0.62, 0.78, 0.5];
+const SECONDARY_BODY_LINE_LENGTHS = [0.88, 0.64, 0.76, 0.48];
+const P0_BODY_LINE_LENGTHS = [0.88, 0.72, 0.54];
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
+function truncateMetadataSource(
+  date: string,
+  source: string,
+  maxWidth: number,
+  fontSize: number,
+): string {
+  const separatorWidth = fontSize * 1.4;
+  const dateWidth = Array.from(date).length * fontSize * 0.58;
+  const available = maxWidth - dateWidth - separatorWidth;
+  if (available < fontSize * 2) return "";
+  const chars = Array.from(source);
+  const maxChars = Math.floor(available / (fontSize * 0.96));
+  if (chars.length <= maxChars) return source;
+  return `${chars.slice(0, Math.max(maxChars - 1, 1)).join("")}…`;
+}
+
 export function WhitePaper({
   article,
   layout,
+  surfaceWidth,
   shadowFilterId,
   paperFill = "#FDFDFD",
   animated = true,
   renderSurface = true,
 }: WhitePaperProps) {
-  const padding = clamp(layout.width * 0.1, 4, 18);
-  const dateFontSize = clamp(layout.width * 0.032, 7, 14);
-  const headlineFontSize = clamp(layout.width * 0.085, 9, 24);
+  const isP0 = article.id === "p0";
+  const contentWidth = Math.max(surfaceWidth ?? layout.width, 1);
+  const padding = clamp(contentWidth * 0.1, 4, 18);
+  const innerWidth = Math.max(contentWidth - padding * 2, 16);
+  const dateFontSize = clamp(contentWidth * 0.032, 7, 14);
+  const headlineFontSize = clamp(contentWidth * 0.085, 9, 24);
   const headlineLineHeight = headlineFontSize * 1.03;
   const headlineLines = getWhitePaperHeadlineLines(
     article.title,
-    Math.max(layout.width - padding * 2, headlineFontSize * 2),
+    Math.max(innerWidth, headlineFontSize * 2),
     headlineFontSize,
   );
-  const dateY = layout.height * 0.12;
+  const dateY = layout.height * 0.125;
   const headlineY = layout.height * 0.2;
-  const bodyLineGap = layout.height * 0.03;
+  const bodyLineGap = layout.height * 0.028;
   const bodyStartY = Math.min(
-    layout.height * 0.38,
-    headlineY + headlineLineHeight * headlineLines.length + layout.height * 0.04,
+    layout.height * 0.36,
+    headlineY + headlineLineHeight * headlineLines.length + layout.height * 0.035,
   );
-  const bodyStrokeWidth = clamp(layout.width * 0.008, 1.5, 3.8);
+  const bodyStrokeWidth = clamp(contentWidth * 0.006, 1.4, 2.8);
+  const bodyLengths = isP0 ? P0_BODY_LINE_LENGTHS : SECONDARY_BODY_LINE_LENGTHS;
   const staple = getWhitePaperStapleGeometry(layout.width);
   const contentClassName = styles.paperContent;
+  const sourceLabel = article.source
+    ? truncateMetadataSource(article.date, article.source, innerWidth, dateFontSize)
+    : "";
 
   return (
     <g
@@ -66,12 +93,23 @@ export function WhitePaper({
             data-white-paper-surface={article.id}
             x="0"
             y="0"
-            width={layout.width}
+            width={contentWidth}
             height={layout.height}
             fill={paperFill}
             filter={shadowFilterId ? `url(#${shadowFilterId})` : undefined}
           />
         ) : null}
+
+        <rect
+          data-white-paper-top-rule={article.id}
+          x="0"
+          y="0"
+          width={contentWidth}
+          height={isP0 ? 2.6 : 2}
+          fill={INTRO_COLORS.reportAccent}
+          opacity={isP0 ? 0 : 0.68}
+          pointerEvents="none"
+        />
 
         <g
           className={styles.paperStaple}
@@ -96,7 +134,14 @@ export function WhitePaper({
             y={dateY}
             fontSize={dateFontSize}
           >
-            {`Date：${article.date}`}
+            {sourceLabel ? (
+              <>
+                <tspan>{`${article.date}  ·  `}</tspan>
+                <tspan className={styles.paperSource}>{sourceLabel}</tspan>
+              </>
+            ) : (
+              article.date
+            )}
           </text>
           <g
             className={styles.paperHeadline}
@@ -118,7 +163,7 @@ export function WhitePaper({
             data-white-paper-body={article.id}
             aria-hidden="true"
           >
-            {BODY_LINE_LENGTHS.map((length, index) => {
+            {bodyLengths.map((length, index) => {
               const y = bodyStartY + index * bodyLineGap;
               return (
                 <line
@@ -126,7 +171,7 @@ export function WhitePaper({
                   data-white-paper-body-line={article.id}
                   key={`${article.id}-body-${index}`}
                   x1={padding}
-                  x2={layout.width - padding * (1 + (1 - length) * 0.8)}
+                  x2={padding + innerWidth * length}
                   y1={y}
                   y2={y}
                   strokeWidth={bodyStrokeWidth}

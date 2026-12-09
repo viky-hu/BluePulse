@@ -1,7 +1,7 @@
-import type { ReportGeometry } from "./intro-config";
+import { INTRO_COLORS, INTRO_COPY, type ReportGeometry } from "./intro-config";
 import { createTechTextEngine, type TechGlyph, type TechGlyphLayout } from "./report-tech-engine";
 const NS = "http://www.w3.org/2000/svg";
-const TEXT = "Latest Report";
+const TEXT = INTRO_COPY.title;
 const create = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
     const node = document.createElementNS(NS, tag);
     for (const [key, value] of Object.entries(attrs))
@@ -80,8 +80,8 @@ export function createReportTechText(root: HTMLElement, scene: SVGSVGElement) {
                 definitions.append(source, mask);
                 row = { source, mask, groups: [], fills: [], outlines: [], ghosts: [] };
                 for (const target of [upper, lower]) {
-                    const fill = create("use", { href: `#${id}`, fill: "#353330", "data-tech-fill": "" });
-                    const outline = create("use", { href: `#${id}`, fill: "none", stroke: "#353330", "stroke-width": 3, "stroke-dasharray": "4 2", "stroke-linejoin": "round", "stroke-linecap": "butt", mask: `url(#${maskId})`, opacity: 0, "data-tech-outline": "" });
+                    const fill = create("use", { href: `#${id}`, fill: INTRO_COLORS.reportLine, "data-tech-fill": "" });
+                    const outline = create("use", { href: `#${id}`, fill: "none", stroke: INTRO_COLORS.reportLine, "stroke-width": 3, "stroke-dasharray": "4 2", "stroke-linejoin": "round", "stroke-linecap": "butt", mask: `url(#${maskId})`, opacity: 0, "data-tech-outline": "" });
                     const ghost = outline.cloneNode(true) as SVGUseElement;
                     ghost.removeAttribute("data-tech-outline");
                     const group = create("g");

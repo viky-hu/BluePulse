@@ -1,11 +1,19 @@
 import assert from "node:assert/strict";
 import {
+  calculateBrandGeometry,
   calculateCueGeometry,
   calculatePanelGeometry,
   calculateReportGeometry,
+  INTRO_COPY,
   INTRO_SEQUENCE,
   INTRO_TIMING,
 } from "../src/app/_components/intro/intro-config.ts";
+
+assert.equal(INTRO_COPY.title, "Police Pulse");
+assert.deepEqual(INTRO_COPY.subtitleLines, [
+  "基于大模型智能筛选",
+  "持续推送警务科技最新资讯",
+]);
 
 function assertCueBelowSubtitle(viewportWidth, viewportHeight) {
   const report = calculateReportGeometry(viewportWidth, viewportHeight);
@@ -13,8 +21,14 @@ function assertCueBelowSubtitle(viewportWidth, viewportHeight) {
   const safeBottom = viewportHeight - cue.size / 2;
 
   assert.equal(cue.centerX, report.subtitle.centerX, "cue should align with subtitle center");
-  assert.ok(cue.centerY > report.subtitle.y, "cue should sit below the subtitle");
+  assert.ok(cue.centerY > report.subtitle.y, "cue should sit below the first subtitle line");
+  assert.ok(cue.centerY - cue.size / 2 > report.subtitle.bottomY, "cue should clear the two-line subtitle");
   assert.ok(cue.centerY <= safeBottom + 0.001, "cue should remain within the viewport");
+
+  const panel = calculatePanelGeometry(viewportWidth, viewportHeight);
+  const brand = calculateBrandGeometry(report, panel);
+  assert.ok(brand.height >= 28 && brand.height <= report.green.top + 0.001, "brand bar should sit inside top margin band");
+  assert.ok(brand.maxWidth >= 180, "brand bar should keep readable room");
 }
 
 assertCueBelowSubtitle(1440, 900);

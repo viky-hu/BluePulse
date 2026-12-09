@@ -16,14 +16,24 @@ export interface PanelGeometry {
   viewportHeight: number;
 }
 
+export const INTRO_COPY = {
+  title: "Police Pulse",
+  subtitleLines: ["基于大模型智能筛选", "持续推送警务科技最新资讯"] as const,
+  brandTagline: "国内外警务科技情报",
+  ariaLabel: "Police Pulse 初始页面",
+  srHeading: "Police Pulse 国内外警务科技情报系统",
+} as const;
+
 export const INTRO_COLORS = {
   curtain: "#353330",
   page: "#F2F2F2",
   panel: "#FDFDFD",
   gold: "#D5AF86",
   reportGreen: "#A4D7C7",
-  reportLine: "#353330",
-  reportSubtitle: "#686B67",
+  reportLine: "#1D2B30",
+  reportSubtitle: "#44585C",
+  reportAccent: "#176B75",
+  reportCue: "#153B52",
 } as const;
 
 export const INTRO_TIMING = {
@@ -143,7 +153,17 @@ export interface ReportGeometry {
     centerX: number;
     y: number;
     fontSize: number;
+    lineHeight: number;
+    bottomY: number;
   };
+}
+
+export interface BrandGeometry {
+  left: number;
+  top: number;
+  height: number;
+  maxWidth: number;
+  compact: boolean;
 }
 
 export interface PanelRect {
@@ -166,7 +186,8 @@ export function calculateReportGeometry(
   const safeWidth = Math.max(viewportWidth, 1);
   const safeHeight = Math.max(viewportHeight, 1);
   const isMobile = safeWidth <= 768;
-  const centerY = safeHeight / 2;
+  const greenCenterY = safeHeight / 2;
+  const titleCenterY = safeHeight * 0.485;
 
   const greenMargin = isMobile
     ? Math.max(16, Math.min(28, safeWidth * 0.06))
@@ -182,6 +203,14 @@ export function calculateReportGeometry(
   const subtitleFontSize = isMobile
     ? Math.max(14, Math.min(18, safeWidth * 0.045))
     : Math.max(18, Math.min(24, safeWidth * 0.017));
+  const subtitleLineHeight = subtitleFontSize * (isMobile ? 1.54 : 1.5);
+  const subtitleFirstY =
+    titleCenterY + titleFontSize * (isMobile ? 1.1 : 0.92);
+  const lineCount = INTRO_COPY.subtitleLines.length;
+  const subtitleBottomY =
+    subtitleFirstY +
+    subtitleLineHeight * Math.max(lineCount - 1, 0) +
+    subtitleFontSize * 0.5;
 
   return {
     viewportWidth: safeWidth,
@@ -191,27 +220,51 @@ export function calculateReportGeometry(
       width: Math.max(safeWidth - greenMargin * 2, 1),
       top: Math.min(greenTop, safeHeight - 1),
       bottom: safeHeight,
-      centerY,
+      centerY: greenCenterY,
     },
     line: {
       x1: lineMargin,
       x2: Math.max(safeWidth - lineMargin, lineMargin + 1),
-      centerY,
+      centerY: titleCenterY,
       strokeWidth: isMobile
         ? Math.max(3, Math.min(4, safeWidth * 0.009))
         : Math.max(4, Math.min(5, safeWidth * 0.003)),
     },
     title: {
       centerX: safeWidth / 2,
-      centerY,
+      centerY: titleCenterY,
       fontSize: titleFontSize,
       halfHeight: titleHalfHeight,
     },
     subtitle: {
       centerX: safeWidth / 2,
-      y: centerY + titleFontSize * (isMobile ? 1.15 : 1.08),
+      y: subtitleFirstY,
       fontSize: subtitleFontSize,
+      lineHeight: subtitleLineHeight,
+      bottomY: subtitleBottomY,
     },
+  };
+}
+
+export function calculateBrandGeometry(
+  report: ReportGeometry,
+  panel: PanelGeometry,
+): BrandGeometry {
+  const isMobile = report.viewportWidth <= 768;
+  const left = isMobile ? report.green.x : report.green.x + 10;
+  const bandHeight = isMobile
+    ? Math.min(report.green.top, panel.y)
+    : report.green.top;
+  const maxWidth = isMobile
+    ? Math.max(180, report.viewportWidth - left - 92)
+    : Math.max(240, panel.x - left - 16);
+
+  return {
+    left,
+    top: 0,
+    height: Math.max(28, bandHeight),
+    maxWidth,
+    compact: isMobile,
   };
 }
 
@@ -220,15 +273,13 @@ export function calculateCueGeometry(report: ReportGeometry): CueGeometry {
   const safeHeight = Math.max(report.viewportHeight, 1);
   const isMobile = safeWidth <= 768;
   const size = isMobile ? 64 : 76;
-  const subtitleHalfHeight = report.subtitle.fontSize * 0.5;
   const subtitleGap = isMobile
-    ? Math.max(36, Math.min(64, safeHeight * 0.08))
-    : Math.max(52, Math.min(96, safeHeight * 0.1));
+    ? Math.max(32, Math.min(56, safeHeight * 0.068))
+    : Math.max(42, Math.min(72, safeHeight * 0.072));
   const safeBottom = isMobile
     ? Math.max(12, Math.min(28, safeHeight * 0.06))
     : Math.max(20, Math.min(42, safeHeight * 0.05));
-  const desiredCenterY =
-    report.subtitle.y + subtitleHalfHeight + subtitleGap + size / 2;
+  const desiredCenterY = report.subtitle.bottomY + subtitleGap + size / 2;
   const maxCenterY = safeHeight - size / 2 - safeBottom;
 
   return {

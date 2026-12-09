@@ -78,15 +78,96 @@
   transform-origin: 0 0;
 }
 
+.brandBar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.brandWordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.brandMark {
+  display: block;
+  width: auto;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.brandLettering {
+  display: block;
+  width: auto;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 18px;
+  background: #bfc7c5;
+  flex-shrink: 0;
+}
+
+.brandTagline {
+  color: #2e3f42;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brandBarCompact {
+  gap: 9px;
+}
+
+.brandBarCompact .brandWordmark {
+  gap: 6px;
+}
+
+.brandBarCompact .brandMark {
+  height: 22px;
+}
+
+.brandBarCompact .brandLettering {
+  height: 16px;
+}
+
+.brandBarCompact .brandDivider {
+  height: 13px;
+}
+
+.brandBarCompact .brandTagline {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
 .paperDate {
-  fill: #9b9d99;
+  fill: #7a8789;
   font-family: var(--font-ui);
   font-weight: 400;
   letter-spacing: 0;
 }
 
+.paperSource {
+  fill: #176b75;
+  font-weight: 400;
+}
+
 .paperHeadline {
-  fill: #242522;
+  fill: #1d2b30;
   font-family: var(--font-ui);
   font-weight: 400;
   letter-spacing: 0;
@@ -94,7 +175,7 @@
 
 .paperBody {
   fill: none;
-  stroke: #c6c9c5;
+  stroke: #d7dede;
   stroke-linecap: round;
 }
 
@@ -162,7 +243,7 @@
   height: 100%;
   padding: 0;
   overflow: hidden;
-  color: #353330;
+  color: #153b52;
   font: inherit;
   background: transparent;
   border: 3px solid currentColor;
@@ -174,13 +255,13 @@
 
 .scrollCue:hover,
 .scrollCue:focus-visible {
-  background: rgb(104 107 103 / 8%);
+  background: rgb(21 59 82 / 8%);
   outline: none;
   transform: translateY(4px);
 }
 
 .scrollCue:focus-visible {
-  box-shadow: 0 0 0 3px rgb(104 107 103 / 28%);
+  box-shadow: 0 0 0 3px rgb(21 59 82 / 28%);
 }
 
 .arrowTrack {

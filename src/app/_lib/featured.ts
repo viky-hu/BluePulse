@@ -4,6 +4,8 @@ interface FeaturedArticle {
   id?: unknown;
   title?: unknown;
   published_at?: unknown;
+  published_date?: unknown;
+  source?: { name?: unknown } | null;
   url?: unknown;
 }
 
@@ -80,10 +82,18 @@ export async function getFeaturedWhitePapers(): Promise<WhitePaperArticle[]> {
         typeof item.article.title === "string" ? item.article.title.trim() : "";
       if (!title) continue;
       const fallback = articles.get(id)!;
+      const sourceName =
+        typeof item.article.source?.name === "string"
+          ? item.article.source.name.trim()
+          : "";
       const article: WhitePaperArticle = {
         id,
-        date: formatDate(item.article.published_at) ?? fallback.date,
+        date:
+          formatDate(item.article.published_at) ??
+          formatDate(item.article.published_date) ??
+          fallback.date,
         title,
+        ...(sourceName ? { source: sourceName } : {}),
       };
       if (typeof item.article.id === "string" && /^[0-9a-f-]{36}$/i.test(item.article.id)) {
         article.url = `/articles/${item.article.id}`;

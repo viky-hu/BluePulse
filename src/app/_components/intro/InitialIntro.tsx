@@ -6,7 +6,8 @@ import { gsap } from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { FloatingCanvas } from "./FloatingCanvas";
-import { GreenCanvas } from "./GreenCanvas";
+import { GreenCanvas, getGreenCornerPaths } from "./GreenCanvas";
+import { IntroBrandBar } from "./IntroBrandBar";
 import { LatestReportTitle } from "./LatestReportTitle";
 import { createReportTechText } from "./report-tech-text";
 import { LogoMark } from "./LogoMark";
@@ -17,10 +18,12 @@ import type { MainSceneRefs } from "../home/MainScene";
 import { readMainSceneGeometry } from "./main-scene-geometry";
 import type { WhitePaperArticle } from "./white-paper-data";
 import {
+  calculateBrandGeometry,
   calculatePanelGeometry,
   calculateCueGeometry,
   calculateReportGeometry,
   INTRO_COLORS,
+  INTRO_COPY,
   INTRO_SEQUENCE,
   INTRO_TIMING,
   type IntroPhase,
@@ -124,9 +127,15 @@ export function InitialIntro({
       const p0StapleLine = select<SVGLineElement>(
         '[data-white-paper-staple-line="p0"]',
       )[0];
+      const p0TopRule = select<SVGRectElement>(
+        '[data-white-paper-top-rule="p0"]',
+      )[0];
       const curtain = select<SVGRectElement>("[data-intro-curtain]")[0];
       const curtainClip = select<SVGRectElement>("[data-intro-curtain-clip]")[0];
       const greenCanvas = select<SVGRectElement>("[data-report-green]")[0];
+      const greenAccents = select<SVGGElement>("[data-report-green-accents]")[0];
+      const greenCorners = select<SVGPathElement>("[data-report-green-corner]");
+      const introBrand = select<HTMLElement>("[data-intro-brand]")[0];
       const reportLine = select<SVGLineElement>("[data-report-line]")[0];
       const reportTitleScene = select<SVGGElement>("[data-report-title-scene]")[0];
       const reportTitles = select<SVGTextElement>("[data-report-measure]");
@@ -137,6 +146,9 @@ export function InitialIntro({
         "[data-report-title-lower]",
       )[0];
       const reportSubtitle = select<SVGTextElement>("[data-report-subtitle]")[0];
+      const reportSubtitleLines = select<SVGTSpanElement>(
+        "[data-report-subtitle-line]",
+      );
       const cueShell = select<HTMLDivElement>("[data-scroll-cue-shell]")[0];
       const reportUpperClip = select<SVGRectElement>("[data-report-upper-clip]")[0];
       const reportLowerClip = select<SVGRectElement>("[data-report-lower-clip]")[0];
@@ -239,6 +251,27 @@ export function InitialIntro({
             height: Math.max(0, greenBottom - greenTop),
           },
         });
+        const cornerPaths = getGreenCornerPaths(
+          greenX,
+          greenTop,
+          greenWidth,
+          greenBottom,
+          nextGeometry.viewportWidth <= 768,
+        );
+        greenCorners.forEach((corner, index) => {
+          gsap.set(corner, { attr: { d: cornerPaths[index] } });
+        });
+        gsap.set(greenAccents, { autoAlpha: subtitleProgress });
+        gsap.set(introBrand, { autoAlpha: subtitleProgress });
+        if (p0TopRule) {
+          gsap.set(p0TopRule, {
+            autoAlpha:
+              Math.min(
+                whitePaperMotionRef.current.p0ContentProgress,
+                subtitleProgress,
+              ) * 0.88,
+          });
+        }
         const lineDrawEnd = lineDrawProgress * 100;
         const lineEraseStart = lineEraseProgress * 100;
         const lineStart = lineEraseProgress > 0 ? lineEraseStart : 0;
@@ -291,6 +324,14 @@ export function InitialIntro({
           },
           autoAlpha: subtitleProgress,
         });
+        reportSubtitleLines.forEach((lineNode, index) => {
+          gsap.set(lineNode, {
+            attr: {
+              x: nextGeometry.subtitle.centerX,
+              dy: index === 0 ? 0 : nextGeometry.subtitle.lineHeight,
+            },
+          });
+        });
         gsap.set(reportTitleScene, { autoAlpha: titleProgress });
         if (lineDrawProgress > 0 && lineEraseProgress < 1) {
           gsap.set(reportLine, { autoAlpha: 1 });
@@ -332,6 +373,15 @@ export function InitialIntro({
               y2: lerp(source.y2, targetLine.y2),
             },
           });
+          if (p0TopRule) {
+            gsap.set(p0TopRule, {
+              attr: {
+                x: lerp(current.x, target.x) - p0.x,
+                y: lerp(current.y, target.y) - p0.y,
+                width: lerp(current.width, target.width),
+              },
+            });
+          }
         }
       };
 
@@ -357,6 +407,15 @@ export function InitialIntro({
           gsap.set(p0Content, {
             x: p0.contentEntryX * (1 - p0ContentProgress),
             autoAlpha: p0ContentProgress,
+          });
+        }
+        if (p0TopRule) {
+          gsap.set(p0TopRule, {
+            autoAlpha:
+              Math.min(
+                p0ContentProgress,
+                reportMotionRef.current.subtitleProgress,
+              ) * 0.88,
           });
         }
       };
@@ -672,8 +731,11 @@ export function InitialIntro({
       gsap.set(reportTitleScene, { autoAlpha: 0 });
       gsap.set(reportLine, { autoAlpha: 0, drawSVG: "0 0" });
       gsap.set(reportSubtitle, { autoAlpha: 0 });
+      gsap.set(greenAccents, { autoAlpha: 0 });
+      gsap.set(introBrand, { autoAlpha: 0 });
       gsap.set(cueShell, { autoAlpha: 0 });
       gsap.set(p0ContentPieces, { autoAlpha: 0 });
+      if (p0TopRule) gsap.set(p0TopRule, { autoAlpha: 0 });
       syncCurtain();
       syncReport();
       syncWhitePapers();
@@ -749,15 +811,16 @@ export function InitialIntro({
     whitePapers.map((article) => [article.id, article]),
   );
   const cueGeometry = calculateCueGeometry(reportGeometry);
+  const brandGeometry = calculateBrandGeometry(reportGeometry, geometry);
 
   return (
     <main
       ref={rootRef}
       className={styles.stage}
       data-phase="boot"
-      aria-label="Blue Pulse 初始页面"
+      aria-label={INTRO_COPY.ariaLabel}
     >
-      <h1 className={styles.srOnly}>Blue Pulse 国内外警务科技情报系统</h1>
+      <h1 className={styles.srOnly}>{INTRO_COPY.srHeading}</h1>
       <svg
         ref={sceneRef}
         className={styles.scene}
@@ -845,6 +908,7 @@ export function InitialIntro({
         <GreenCanvas
           geometry={reportGeometry}
           fill={INTRO_COLORS.reportGreen}
+          accentColor={INTRO_COLORS.reportAccent}
         />
         <FloatingCanvas
           geometry={geometry}
@@ -856,6 +920,7 @@ export function InitialIntro({
           <WhitePaper
             article={articlesById.get("p0")!}
             layout={paperLayoutsById.get("p0")!}
+            surfaceWidth={geometry.width}
             animated={false}
             renderSurface={false}
           />
@@ -878,6 +943,8 @@ export function InitialIntro({
         />
         <ReportLine geometry={reportGeometry} color={INTRO_COLORS.reportLine} />
       </svg>
+
+      <IntroBrandBar geometry={brandGeometry} />
 
       <LogoMark />
 

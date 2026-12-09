@@ -1,4 +1,4 @@
-import type { ReportGeometry } from "./intro-config";
+import { INTRO_COPY, type ReportGeometry } from "./intro-config";
 import styles from "./intro.module.css";
 
 interface LatestReportTitleProps {
@@ -32,7 +32,7 @@ export function LatestReportTitle({
           textAnchor="middle"
           dominantBaseline="middle"
         >
-          Latest Report
+          {INTRO_COPY.title}
         </text>
         <g data-tech-definitions />
       </defs>
@@ -64,7 +64,16 @@ export function LatestReportTitle({
         textAnchor="middle"
         dominantBaseline="middle"
       >
-        基于大模型智能分析推送最新资讯
+        {INTRO_COPY.subtitleLines.map((line, index) => (
+          <tspan
+            key={line}
+            data-report-subtitle-line={index}
+            x={geometry.subtitle.centerX}
+            dy={index === 0 ? 0 : geometry.subtitle.lineHeight}
+          >
+            {line}
+          </tspan>
+        ))}
       </text>
     </g>
   );

@@ -24,9 +24,12 @@ try {
     const bounds = node => { const r = node.getBBox(); return [r.x, r.y, r.width, r.height]; };
     return { same: fill.getAttribute('href') === outline.getAttribute('href'), fill: bounds(fill), outline: bounds(outline) };
   }));
-  assert.equal(geometry.length, 12);
+  assert.equal(await page.locator('[data-report-measure]').textContent(), 'Police Pulse');
+  assert.deepEqual(await page.locator('[data-report-subtitle-line]').allTextContents(), ['基于大模型智能筛选', '持续推送警务科技最新资讯']);
+  assert.equal(await page.locator('[data-intro-brand]').isVisible(), true);
+  assert.equal(geometry.length, 11);
   for (const glyph of geometry) { assert.equal(glyph.same, true); assert.deepEqual(glyph.fill, glyph.outline); }
-  pass('all twelve solid/outline SVG pairs share exact geometry');
+  pass('all eleven solid/outline SVG pairs share exact geometry');
   const originalAlignment = await page.evaluate(() => {
     const original = document.querySelector('[data-report-measure]');
     const source = [...document.querySelectorAll('[data-tech-definitions] > text')];
@@ -36,7 +39,7 @@ try {
       return { index, dx: point.x - originalPoint.x, top: node.getBBox().y - original.getBBox().y, height: node.getBBox().height - original.getBBox().height };
     });
   });
-  assert.equal(originalAlignment.length, 12);
+  assert.equal(originalAlignment.length, 11);
   for (const glyph of originalAlignment) for (const key of ['dx', 'top', 'height']) assert.ok(Math.abs(glyph[key]) < .05, JSON.stringify(glyph));
   pass('all SVG glyph origins and baseline boxes match the original whole title');
   const hit = page.locator('[data-tech-hit]');
