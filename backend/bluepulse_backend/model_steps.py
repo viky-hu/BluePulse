@@ -51,7 +51,8 @@ class Steps:
 
         def request(payload, send):
             identity = {**_identity(endpoint, payload), "generation": self.generation}
-            return gateway.request(self.subject, purpose, identity, send)
+            from .trial_budget import request_bound
+            return gateway.request(self.subject, purpose, identity, send, cost_bound=request_bound(payload))
 
         result, meta, _ = analyzer._chat(prompt, json.dumps(inputs, ensure_ascii=False, sort_keys=True), tokens,
                                          request=request)

@@ -39,7 +39,9 @@ class SourcePageReader:
                 self.robots_missing = True
                 robots = b""
             policy = RobotFileParser()
-            policy.parse(robots.decode("utf-8-sig", "replace").splitlines())
+            # Some origins emit CRCRLF; do not split each directive into a
+            # separate empty robots group and accidentally discard restrictions.
+            policy.parse(robots.decode("utf-8-sig", "replace").replace("\r\r\n", "\n").splitlines())
             delay = policy.crawl_delay(USER_AGENT) or 0
             if delay > 10:
                 raise SourceFetchError(self.excessive_delay)

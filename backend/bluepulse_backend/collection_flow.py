@@ -256,6 +256,11 @@ def schedule_due_sources(session, now, slugs=None, *, recover=False):
 
 
 def schedule_after_fetch(source, now, *, success, error=None, retry_after=0):
+    from .trial_budget import collection_interval, configuration, next_collection_at
+
+    trial = configuration()
+    if trial:
+        source.interval_minutes = collection_interval(now)
     if success:
         source.collection_failures = 0
         delay = source.interval_minutes
@@ -266,9 +271,17 @@ def schedule_after_fetch(source, now, *, success, error=None, retry_after=0):
             delay = min(source.interval_minutes * (source.collection_failures + 2), 360)
         source.collection_failures += 1
     source.next_fetch_at = now + max(timedelta(minutes=delay), timedelta(seconds=retry_after))
+    if trial:
+        next_trial = next_collection_at(now)
+        source.next_fetch_at = (max(next_trial, now + timedelta(seconds=retry_after)) if success
+                                else max(source.next_fetch_at, next_trial))
 
 
 def adapt_intervals(session, now, slugs):
+    from .trial_budget import configuration
+
+    if configuration():
+        return 0
     # AIHOT adapts once a day at 04:20 in the site's Asia/Shanghai timezone.
     local = now.astimezone(timezone(timedelta(hours=8)))
     if (local.hour, local.minute) < (4, 20):

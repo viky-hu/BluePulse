@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from .db import database_url, make_engine, make_session_factory
 from .models import Topic
 from .pipeline import LEGACY_TOPIC_SLUGS
-from .source_collection import SOURCES, ensure_source
+from .source_collection import SOURCES, SOURCE_REGISTRY, ensure_source
 from .work_queue import serialized
 
 
@@ -68,10 +68,11 @@ def sync_sources(*, local_live: bool = False) -> None:
     engine = make_engine()
     try:
         with serialized(engine) as session:
-            sources = [ensure_source(session, spec, commit=False) for spec in SOURCES.values()]
+            sources = [ensure_source(session, spec, commit=False) for spec in SOURCE_REGISTRY.values()]
             if local_live:
-                from .source_permissions import initialize_local_live
-                initialize_local_live(session, sources)
+                from .source_permissions import initialize_ithome_channels, initialize_local_live
+                initialize_local_live(session, [source for source in sources if source.slug in SOURCES])
+                initialize_ithome_channels(session, next(source for source in sources if source.slug == "ithome-ai-embodied"))
     finally:
         engine.dispose()
 

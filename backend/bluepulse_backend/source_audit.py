@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .pipeline import canonical_url
-from .source_collection import SOURCES
+from .source_collection import SOURCE_REGISTRY as SOURCES
 
 AUDITABLE_STATUSES = {"stored", "revised", "duplicate", "duplicate_listing", "withdrawn",
                      "out_of_scope", "out_of_window"}

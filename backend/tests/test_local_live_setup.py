@@ -64,7 +64,7 @@ def test_local_live_bootstrap_reprojects_saved_results_once(tmp_path, monkeypatc
         source = session.get(Source, source_id)
         assert not source.excerpt_allowed and source.selection_threshold == 85
         assert session.scalar(select(func.count()).select_from(WorkItem)) == 4
-        assert session.scalar(select(func.count()).select_from(AdminAudit).where(AdminAudit.action == "source.bootstrap")) == 2
+        assert session.scalar(select(func.count()).select_from(AdminAudit).where(AdminAudit.action == "source.bootstrap")) == 3
 
 
 def test_existing_local_database_restores_full_text_and_resumes_public_translation(tmp_path, monkeypatch):
@@ -110,7 +110,8 @@ def test_existing_local_database_restores_full_text_and_resumes_public_translati
     with Session(engine) as session:
         sources = {row.slug: row for row in session.scalars(select(Source))}
         assert sources["govuk"].selection_threshold == 85
-        assert {slug for slug, source in sources.items() if not source.full_text_allowed} == {"npcc", "europol-news", "ccgp-policing-tech"}
+        assert {slug for slug, source in sources.items() if not source.full_text_allowed} == {
+            "npcc", "europol-news", "ccgp-policing-tech", "nanjing-police", "suzhou-police", "ithome-ai-embodied"}
         items = {item.id: item.source_title for item in session.scalars(select(Material))}
         jobs = {items[job.payload["material_id"]]: (job.status, job.error)
                 for job in session.scalars(select(WorkItem).where(WorkItem.kind == "translate"))}

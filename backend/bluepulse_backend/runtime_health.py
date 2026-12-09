@@ -45,17 +45,19 @@ def provider_error(code, response=None):
                'provider_empty_content', 'worker_interrupted', 'sensitive_words_detected',
                'request_budget_60', 'request_budget_3600', 'request_budget_86400',
                'request_budget_total', 'provider_backoff', 'daily_nothing_judged', 'daily_compose_failed',
+               'trial_daily_cny', 'trial_total_cny', 'trial_outside_window', 'trial_unpriced_model', 'trial_unpriced_attempt',
                'timeout', 'transport_error', 'robots_timeout', 'robots_transport_error',
                'robots_disallowed', 'robots_disallowed_or_delayed', 'host_not_allowed',
                'asset_host_not_allowed', 'response_too_large', 'invalid_content_type',
                'invalid_csv', 'invalid_csv_shape', 'csv_rows_missing', 'invalid_search_payload',
                'invalid_search_offset', 'search_pagination_stalled', 'invalid_detail_payload',
-               'detail_title_missing', 'attachment_body_missing', 'robots_delay_exceeds_budget',
+               'detail_title_missing', 'detail_date_unverified', 'attachment_body_missing', 'robots_delay_exceeds_budget',
                'robots_too_large', 'robots_redirect_limit', 'listing_no_article_links',
                'invalid_article_url', 'incomplete_article', 'detail_parse_or_fetch_failed',
                'detail_data_missing', 'detail_data_invalid', 'detail_alias_mismatch',
                'detail_body_invalid', 'invalid_feed', 'decode_error', 'invalid_listing_payload',
                'listing_pagination_stalled', 'all_details_failed', 'invalid_sitemap',
+               'sitemap_returned_html', 'source_access_challenge', 'statistics_cancelled', 'statistics_not_yet_released',
                'listing_links_missing', 'listing_records_missing'}
     return code if code in allowed else 'other'
 
@@ -98,6 +100,10 @@ def _safe_worker_configuration(marker):
         return None
     return {'collection': marker['collection'],
             'model_budget': {key: budget[key] for key in ('minute', 'hour', 'day')} if budget else None,
+            **({'trial_budget': {key: marker['trial_budget'].get(key) for key in
+                                ('started_at', 'ends_at', 'daily_cny', 'total_cny', 'pricing',
+                                 'peak_collection_minutes', 'offpeak_collection_minutes')}}
+               if isinstance(marker.get('trial_budget'), dict) else {}),
             **({'translation_enabled': marker['translation_enabled']}
                if type(marker.get('translation_enabled')) is bool else {}),
             **_safe_identities(marker, WORKER_IDENTITY_FIELDS)}

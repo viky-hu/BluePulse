@@ -51,7 +51,7 @@ class PaidGateway:
         self.run_key, self.redact, self.clock = run_key, redact, clock
 
     def request(self, subject: str, purpose: str, identity: dict,
-                send: Callable[[], httpx.Response]) -> httpx.Response:
+                send: Callable[[], httpx.Response], *, cost_bound: dict | None = None) -> httpx.Response:
         key, started = _key(subject, purpose, identity), self.clock()
         with serialized(self.engine) as session:
             receipt = session.get(PaidReceipt, key)
@@ -70,6 +70,8 @@ class PaidGateway:
             if unresolved:
                 raise ReceiptUnknown(unresolved)
             self._check_budget(session, started)
+            from .trial_budget import reserve
+            reservation = reserve(session, self.service, started, cost_bound)
             if receipt is None:
                 receipt = PaidReceipt(key=key, subject=subject, purpose=purpose, request=self.redact(identity),
                                       status="pending", updated_at=started, latest_attempt=0)
@@ -78,7 +80,8 @@ class PaidGateway:
             number = receipt.latest_attempt + 1
             receipt.status, receipt.updated_at, receipt.latest_attempt = "pending", started, number
             session.add(PaidAttempt(receipt_key=key, number=number, service=self.service,
-                                    run_key=self.run_key, sent_at=started, status="pending"))
+                                    run_key=self.run_key, sent_at=started, status="pending",
+                                    response={"trial_budget": reservation} if reservation else None))
         monotonic = time.monotonic()
         try:
             response = send()
@@ -127,6 +130,9 @@ class PaidGateway:
         with serialized(self.engine) as session:
             receipt = session.get(PaidReceipt, key)
             attempt = session.get(PaidAttempt, (key, number))
+            reservation = (attempt.response or {}).get("trial_budget")
+            if reservation:
+                response = {**(response or {}), "trial_budget": reservation}
             now = self.clock()
             attempt.status, attempt.finished_at, attempt.response, attempt.error = status, now, response, error
             if receipt.latest_attempt == number and (receipt.status in {"pending", "unknown"} or

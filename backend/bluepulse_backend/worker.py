@@ -489,7 +489,9 @@ class Worker:
                     continue
                 previous = state["observed"].get(entry) or state["checkpoints"].get(entry)
                 recent = end - (STALE_ON_DISCOVERY if admission else FIRST_IMPORT_AGE)
-                floor = datetime.fromisoformat(previous) - LISTING_OVERLAP if previous else recent
+                # An initialized source without a proven checkpoint still owns its
+                # original admission window; restarting must not move it forward.
+                floor = datetime.fromisoformat(previous) - LISTING_OVERLAP if previous else (admission or recent)
                 start = max(admission, floor) if admission else floor
                 window_start = state["floors"].setdefault(entry, start.isoformat())
                 progress = {"status": "partial", "reason": "worker_interrupted",
@@ -645,6 +647,11 @@ class Worker:
             source = self._locked_source(session, work, slug)
             if not detail_is_current(session, source, work.payload):
                 return {"skipped": "superseded"}
+            if error == "statistics_cancelled":
+                for discovery in session.scalars(select(Discovery).where(
+                        Discovery.run_id == work.payload["run_id"], Discovery.url == work.payload["url"])):
+                    discovery.outcome, discovery.reason_code = "cancelled", error
+                return {"status": "cancelled", "error": error}
             if release_at and "collection_audit" not in work.payload:
                 row = session.get(WorkItem, work.id)
                 row.status, row.error, row.due_at = "pending", error, max(release_at, now + DETAIL_RETRY)

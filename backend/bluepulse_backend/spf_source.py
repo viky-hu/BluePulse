@@ -169,9 +169,9 @@ class SpfPoliceLifeAdapter:
         candidates: list[Candidate] = []
         for url, (listed_title, _, _) in sorted(selected.items(),
                                                  key=lambda item: (not item[1][1], item[1][2])):
-            if not TOPIC.search(listed_title + " " + urlsplit(url).path):
-                continue
-            self.diagnostics["topic_matches"] += 1
+            # Titles cannot establish article relevance. Send all channel items
+            # through detail extraction and the existing editorial prefilter.
+            self.diagnostics["topic_matches"] += bool(TOPIC.search(listed_title + " " + urlsplit(url).path))
             candidates.append(Candidate(url=url, title=listed_title, language="en"))
         return candidates
 
@@ -209,8 +209,6 @@ class SpfPoliceLifeAdapter:
             except (ValueError, TypeError):
                 day = None
             dates.append(day)
-            if not TOPIC.search(f"{title} {urlsplit(url).path} {summary or ''}"):
-                continue
             candidates.append(Candidate(url=url, title=title, summary=summary, published_date=day, language="en"))
         self.diagnostics = {"listing_links": total, "topic_matches": len(candidates), "coverage": "archive"}
         self.listing_page_evidence = listing_evidence(dates, terminal="exhausted")

@@ -28,6 +28,7 @@ from .europol_source import EuropolNewsAdapter
 from .spf_source import SpfPoliceLifeAdapter
 from .nanjing_source import NanjingPoliceAdapter
 from .suzhou_source import SuzhouPoliceAdapter
+from .ithome_source import IthomeChannelsAdapter
 
 
 @dataclass(frozen=True)
@@ -93,10 +94,13 @@ SOURCES = {
                                   ("policing", "public-safety-tech", "cybersecurity"), "spf_police_life"),
 }
 
-# Additional collectors are available for explicit registration without inheriting
-# the excerpt and full-text permissions of the pre-approved built-in roster.
+# Additional requested collectors do not inherit the built-in full-text grants.
+# IT Home's media excerpts use their own once-only local publication profile.
 SOURCE_REGISTRY = {
     **SOURCES,
+    "ithome-ai-embodied": SourceSpec("ithome-ai-embodied", "IT之家·人工智能与具身智能", "www.ithome.com",
+                                     "CN", "domestic", "zh-CN", ("artificial-intelligence", "embodied"),
+                                     "ithome_channels", "media"),
     "nanjing-police": SourceSpec("nanjing-police", "南京市公安局警务动态", "gaj.nanjing.gov.cn",
                                  "CN", "domestic", "zh", ("policing", "public-safety-tech"), "nanjing_html"),
     "suzhou-police": SourceSpec("suzhou-police", "苏州市公安局警务动态", "gonganju.suzhou.gov.cn",
@@ -118,6 +122,7 @@ _NIST_TOPIC_IDS = {
 }
 
 _LISTING_ENTRIES = {
+    "ithome_channels": IthomeChannelsAdapter.listing_entries,
     "ccgp_html": CcgpAdapter.listing_entries,
     "govuk_api": GovUkAdapter.listing_entries,
     "europol_rss": EuropolNewsAdapter.listing_entries,
@@ -209,6 +214,9 @@ class _EntryRobotsAdapter:
 def build_adapter(spec: SourceSpec, client: httpx.Client, *, max_items: int) -> SourceAdapter:
     if not spec.enabled:
         raise ValueError("source_disabled_by_project_policy")
+    if spec.kind == "ithome_channels":
+        return IthomeChannelsAdapter(BoundedHTTP(client, allowed_hosts={spec.host, "next.ithome.com"},
+                                                 max_bytes=1_000_000, delay_seconds=0.3), max_items=max_items)
     http = BoundedHTTP(client, allowed_hosts={spec.host}, delay_seconds=0.3,
                        max_bytes=1_000_000 if spec.kind == "govuk_api" else 300_000)
     if spec.kind == "govuk_api":

@@ -13,8 +13,8 @@ WORKER_IDENTITY_FIELDS = (*IDENTITY_FIELDS, "database_fingerprint")
 
 _RULE_MODULES = (
     "ccgp_source", "collection_flow", "collection_recovery", "collection_version",
-    "editorial", "editorial_copy", "europol_source", "htx_source",
-    "live_sources", "material_identity", "nanjing_source", "pipeline", "police_science_source", "source_collection", "source_expansion",
+    "editorial", "editorial_copy", "europol_source", "htx_source", "ithome_source",
+    "live_sources", "material_identity", "model_steps", "nanjing_source", "pipeline", "police_science_source", "receipts", "source_collection", "source_expansion", "trial_budget",
     "source_listing", "source_page", "spf_source", "statescoop_source", "suzhou_source", "top5_probe", "worker",
 )
 
@@ -46,7 +46,11 @@ def sqlite_database_path(address):
 
 
 def worker_configuration(*, collection, model_budget, database):
+    from .trial_budget import configuration
+
     path = sqlite_database_path(database)
+    trial = configuration()
     return {"collection": collection, "model_budget": model_budget, **collection_identity(),
+            **({"trial_budget": trial} if trial else {}),
             "translation_enabled": os.environ.get("BLUEPULSE_TRANSLATION_ENABLED", "1") != "0",
             "database_fingerprint": _digest(os.path.normcase(str(path))) if path else None}

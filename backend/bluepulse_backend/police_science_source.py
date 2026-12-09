@@ -191,7 +191,11 @@ class PoliceScienceAdapter:
         except SourceFetchError as exc:
             if start or yielded or exc.code not in {"source_access_challenge", "listing_records_missing"}:
                 raise
-            items = self.list_candidates()
+            original_error = exc.code
+            try:
+                items = self.list_candidates()
+            finally:
+                self.diagnostics["listing_error"] = original_error
             self.listing_page_evidence = listing_evidence((None for _ in items), terminal="truncated")
             yield items, None
 
@@ -271,7 +275,12 @@ class PoliceScienceAdapter:
         self._reset_diagnostics()
         self._policy = None
         try:
-            urls = news_urls_from_sitemap(self._fetch(SITEMAP))
+            raw = self._fetch(SITEMAP)
+            if re.search(rb"<(?:!doctype\s+html|html)(?:\s|>)", raw[:4096], re.I):
+                self.diagnostics["sitemap_format"] = "html"
+                raise SourceFetchError("sitemap_returned_html")
+            self.diagnostics["sitemap_format"] = "xml"
+            urls = news_urls_from_sitemap(raw)
         except ET.ParseError as exc:
             raise SourceFetchError("invalid_sitemap") from exc
         self.diagnostics["sitemap_news_urls"] = len(urls)

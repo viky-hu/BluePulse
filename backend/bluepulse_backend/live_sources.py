@@ -520,6 +520,8 @@ class GovUkAdapter:
         if not isinstance(details, dict):
             self.diagnostics["detail_failed"] += 1
             raise SourceFetchError("invalid_detail_payload")
+        if path.startswith("/government/statistics/announcements/") and details.get("cancelled_at"):
+            raise SourceFetchError("statistics_cancelled")
         release_at = parse_time(details.get("release_timestamp"))
         if (path.startswith("/government/statistics/announcements/") and release_at
                 and release_at > datetime.now(UTC)):

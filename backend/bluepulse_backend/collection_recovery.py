@@ -17,7 +17,7 @@ from .editorial_models import WorkItem
 from .models import Source, SourceRun, now_utc
 from .pipeline import Candidate, canonical_url
 from .source_audit import _verified_pages, window_status
-from .source_collection import SOURCES
+from .source_collection import SOURCE_REGISTRY as SOURCES
 from .work_queue import enqueue, serialized
 
 

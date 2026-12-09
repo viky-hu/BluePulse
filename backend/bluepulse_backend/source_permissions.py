@@ -19,6 +19,7 @@ from .work_queue import enqueue_translation
 AIHOT_TIER_THRESHOLDS = {"T1": 60, "T1_5": 65, "T2": 76}
 LOCAL_LIVE_PROFILE = "local-live-v1"
 LOCAL_LIVE_FULL_TEXT_PROFILE = "local-live-full-text-v2"
+ITHOME_CHANNELS_PROFILE = "local-live-ithome-channels-v1"
 LOCAL_LIVE_FULL_TEXT_SOURCES = frozenset({
     "govuk", "nist-public-safety", "nist-forensic-science",
     "nist-information-technology", "nist-standards", "htx-news", "police-science",
@@ -48,6 +49,31 @@ def initialize_local_live(session: Session, sources) -> None:
         _initialize_excerpts(session, sources, changed_by_admin)
     if LOCAL_LIVE_FULL_TEXT_PROFILE not in applied_profiles:
         _initialize_full_text(session, sources, changed_by_admin)
+
+
+def initialize_ithome_channels(session: Session, source) -> None:
+    """The explicitly requested media source: excerpts/T2, no full-text grant."""
+    if source.slug != "ithome-ai-embodied":
+        raise ValueError("invalid_ithome_policy_source")
+    if not source.enabled or session.scalar(select(AdminAudit.id).where(
+            AdminAudit.action == "source.bootstrap", AdminAudit.subject == ITHOME_CHANNELS_PROFILE)):
+        return
+    changed = set()
+    subject = f"source:{source.id}"
+    for entry in session.scalars(select(AdminAudit).where(
+            AdminAudit.action == "source.update", AdminAudit.subject == subject)):
+        changed.update((entry.changes or {}).get("after", {}))
+    before = {field: getattr(source, field) for field in ("excerpt_allowed", "tier", "selection_threshold")}
+    if "excerpt_allowed" not in changed:
+        source.excerpt_allowed = True
+    if "tier" not in changed:
+        source.tier = "T2"
+    if "selection_threshold" not in changed and source.selection_threshold is None:
+        source.selection_threshold = AIHOT_TIER_THRESHOLDS.get(source.tier)
+    session.add(AdminAudit(actor="system:launcher", action="source.bootstrap", subject=ITHOME_CHANNELS_PROFILE,
+                           reason="Requested IT Home AI and embodied channels; media excerpts, no full-text grant",
+                           changes={source.slug: {"before": before, "after": {
+                               field: getattr(source, field) for field in before}}}))
 
 
 def _initialize_excerpts(session: Session, sources, changed_by_admin) -> None:
