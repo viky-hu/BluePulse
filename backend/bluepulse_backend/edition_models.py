@@ -6,6 +6,15 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base
 
 
+class PeriodIssue(Base):
+    __tablename__ = "period_issues"
+
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    key: Mapped[str] = mapped_column(String(8), primary_key=True)
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    content: Mapped[dict] = mapped_column(JSON)
+
+
 class HotRanking(Base):
     __tablename__ = "hot_rankings"
 

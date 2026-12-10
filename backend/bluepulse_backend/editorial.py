@@ -207,13 +207,13 @@ def save_summary_copy(material, summary, reason):
                                "model_fields": {**(data.get("model_fields") or {}), "zh_summary": summary}}
 
 
-def analyze(material, step) -> Analysis:
+def analyze(material, step, *, relevance_override=False) -> Analysis:
     original = material.source_body or material.source_summary or ""
     text = original[:12_000]
     data = {"title": material.source_title, "text": text, "bodyStatus": material.body_status}
     prefilter = run_prefilter(step, data)
     label = prefilter["label"]
-    if label != "PASS":
+    if label != "PASS" and not relevance_override:
         return Analysis(label, input_chars=len(text), input_truncated=len(text) < len(original),
                         prefilter=prefilter)
     score_input = {"title": material.source_title, "text": text}
@@ -246,7 +246,8 @@ def apply_analysis(session, material, analysis: Analysis, now, override: dict):
     base_relevant = analysis.label == "PASS" and bool(
         analysis.prefilter and analysis.topics and analysis.summary and evidence_allowed(material))
     title, summary, topics = analysis.title, analysis.summary, list(analysis.topics)
-    if analysis.label != "PASS" and override.get("relevant") is True and material.editorial_revision == material.revision:
+    if (analysis.label != "PASS" and not analysis.scores and override.get("relevant") is True
+            and material.editorial_revision == material.revision):
         previous = (material.editorial_data or {}).get("model_fields", {})
         title, summary, topics = previous.get("zh_title"), previous.get("zh_summary"), previous.get("topics", [])
     material.editorial_revision, material.editorial_scope = material.revision, analysis.scope

@@ -113,7 +113,15 @@ def _compact_summary(summary: str) -> str:
 
 def _numbers(value: str) -> set[str]:
     normalized = unicodedata.normalize("NFKC", value)
-    return {str(Decimal(part.replace(",", "")).normalize()) for part in _NUMBER.findall(normalized)}
+    return {str(amount.normalize()) for amount in _quantities(normalized)}
+
+
+def _quantities(value: str):
+    scales = {"万": 10000, "亿": 100000000, "k": 1000, "m": 1000000,
+              "b": 1000000000, "thousand": 1000, "million": 1000000, "billion": 1000000000}
+    pattern = rf"({_NUMBER.pattern})\s*(万|亿|thousand\b|million\b|billion\b|[kmb]\b)?"
+    for match in re.finditer(pattern, unicodedata.normalize("NFKC", value), re.I):
+        yield Decimal(match[1].replace(",", "")) * scales.get((match[2] or "").lower(), 1)
 
 
 def _yuan_amount(match):
@@ -147,6 +155,13 @@ def _validate_facts(copy: str, original: str) -> None:
         original_numbers.add(str(Decimal(_UNITS.get(first, _TENS.get(first, 0)) + _UNITS.get(last, 0)).normalize()))
     normalized_source = unicodedata.normalize("NFKC", original)
     normalized_copy = unicodedata.normalize("NFKC", copy)
+    quantity = rf"{_NUMBER.pattern}\s*(?:万|亿|thousand\b|million\b|billion\b|[kmb]\b)?"
+    for aliases in (r"£|GBP|英镑|pounds?", r"\$|USD|美元|dollars?", r"€|EUR|欧元|euros?"):
+        currency_pattern = re.compile(rf"(?:{aliases})\s*({quantity})|({quantity})\s*(?:{aliases})", re.I)
+        source_amounts = {next(_quantities(m[1] or m[2])) for m in currency_pattern.finditer(normalized_source)}
+        for match in currency_pattern.finditer(normalized_copy):
+            if next(_quantities(match[1] or match[2])) not in source_amounts:
+                raise ValueError("invalid_editorial_copy")
     yuan_amounts = {_yuan_amount(match) for match in _YUAN.finditer(normalized_source)}
     for match in _YUAN.finditer(normalized_copy):
         if _yuan_amount(match) not in yuan_amounts:
@@ -170,7 +185,7 @@ def _validate_facts(copy: str, original: str) -> None:
 
 def _stage_qualified(value: str, start: int) -> bool:
     prefix = re.split(r"[。！？，；;,.\n]", value[max(0, start - 24):start])[-1]
-    return bool(re.search(r"尚未|并未|仍未|未曾|没有|拟|计划|预计|将于|尚待|要求|是否|考虑|可能|"
+    return bool(re.search(r"尚未|并未|仍未|未曾|未声称|未表明|未说明|未提及|未证实|未确认|没有|拟|计划|预计|将于|尚待|要求|是否|考虑|可能|"
                           r"\b(?:not|never|will|would|plan(?:s|ned)? to|proposed to)\b", prefix, re.I)
                 or prefix.endswith(("未", "将")))
 

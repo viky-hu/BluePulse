@@ -65,7 +65,7 @@ def test_worker_collects_analyzes_groups_and_translates_through_receipts(tmp_pat
             messages = json.loads(request.content)["messages"]
             prompt, inputs = messages[0]["content"], json.loads(messages[1]["content"])
             requests.append(prompt)
-            if "{label,relevance,reason,evidence}" in prompt:
+            if "relevance" in prompt and "evidence" in prompt and "PASS" in prompt:
                 answer = {"label": "PASS", "relevance": "direct", "reason": "测试警务电台互通",
                           "evidence": "The city police started a documented radio interoperability trial."}
                 if decision == "unknown":

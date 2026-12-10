@@ -395,7 +395,10 @@ class Worker:
                     WorkItem.kind == "daily", WorkItem.status.in_(("done", "failed")), WorkItem.result.is_not(None),
                 ).order_by(WorkItem.due_at.desc(), WorkItem.id).limit(1))
                 retry_from = min((previous or {}).get("failed", []), default=None)
-                return {"startedAt": started.isoformat(), **compose_due_reports(session, started, retry_from=retry_from)}
+                result = compose_due_reports(session, started, retry_from=retry_from)
+                from .period_reports import compose_due_periods
+                periods = compose_due_periods(session, started)
+                return {"startedAt": started.isoformat(), **result, "periodReports": periods}
         handler = {"hot": compute_hot_ranking, "heat": snapshot_heat,
                    "featured": lambda session, now: create_confirmed_featured(session, now=now)}[work.kind]
         with Session(self.engine) as session:
@@ -557,9 +560,16 @@ class Worker:
                 if source is None:
                     raise SourceFetchError("source_disabled")
                 run = session.get(SourceRun, run_id)
-                admit_page(session, source, run, items, self.clock(), state)
+                admission_state = state
+                if source.slug == "ithome-ai-embodied" and admission is None:
+                    by_entry = state.setdefault("entry_imported", {})
+                    admission_state = {"imported": by_entry.get(entry, [])}
+                admit_page(session, source, run, items, self.clock(), admission_state)
+                if admission_state is not state:
+                    state["entry_imported"][entry] = admission_state["imported"]
+                    state["imported"] = sorted(set(state["imported"]) | set(admission_state["imported"]))
                 done = _entry_progress(progress, proof, offset, start,
-                                       first_import_limit=admission is None and len(state["imported"]) >= FIRST_IMPORT_LIMIT,
+                                       first_import_limit=admission is None and len(admission_state["imported"]) >= FIRST_IMPORT_LIMIT,
                                        legacy_boundary=not named and getattr(adapter, "listing_newest_first", False)
                                        and page_precedes_floor(items, admission))
                 if done and progress["status"] == "complete":
@@ -851,12 +861,14 @@ class Worker:
             settings, pins, run_key, budget = self._model_configuration(session, work)
             threshold = item.source.selection_threshold
             analysis_generation = (item.editorial_data or {}).get("generation")
+            manual_override = session.get(AdminContentOverride, material_id)
+            relevance_override = bool(manual_override and manual_override.fields.get("relevant") is True)
         subject = f"article:{material_id}:{revision}"
         with self.client_factory() as client:
             step = Steps(self.engine, client, self.presets, settings, subject, budget, run_key,
                          self.clock, generation=generation, pins=pins)
             if work.kind == "analyze":
-                result = editorial.analyze(item, step)
+                result = editorial.analyze(item, step, relevance_override=relevance_override)
             elif work.kind == "group":
                 if item.editorial_revision != revision and source_mode != "hot_signal":
                     return {"skipped": "analysis_not_current"}

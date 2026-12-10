@@ -309,7 +309,7 @@ def create_app(database: str | None = None) -> FastAPI:
         filters = {"region": region, "topic": topic}
         key = _filter_hash(["site-timeline", region, topic])
         effective = func.coalesce(Material.published_sort_at, Material.published_at, Material.first_seen_at)
-        query = within_publication_window(listed_query(), "30d")
+        query = within_publication_window(listed_query(), "all")
         if region:
             query = query.where(Source.region == region)
         if topic:

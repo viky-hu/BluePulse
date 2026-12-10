@@ -68,6 +68,8 @@ class ChannelHTML(_HTML):
     def start(self, tag, attrs):
         if tag == "div" and "c" in attrs.get("class", "").split() and self.inside(id="list") and self.inside(css="bl"):
             self.current = {"url": "", "title": "", "summary": "", "published_at": parse_time(attrs.get("data-ot"))}
+            if self.current["published_at"]:
+                self.current["published_at"] = self.current["published_at"].replace(microsecond=0)
         if self.current is not None and tag == "a" and "title" in attrs.get("class", "").split():
             self.current["url"] = attrs.get("href", "")
 

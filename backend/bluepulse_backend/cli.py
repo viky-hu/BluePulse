@@ -70,9 +70,10 @@ def sync_sources(*, local_live: bool = False) -> None:
         with serialized(engine) as session:
             sources = [ensure_source(session, spec, commit=False) for spec in SOURCE_REGISTRY.values()]
             if local_live:
-                from .source_permissions import initialize_ithome_channels, initialize_local_live
+                from .source_permissions import initialize_city_thresholds, initialize_ithome_channels, initialize_local_live
                 initialize_local_live(session, [source for source in sources if source.slug in SOURCES])
                 initialize_ithome_channels(session, next(source for source in sources if source.slug == "ithome-ai-embodied"))
+                initialize_city_thresholds(session, sources)
     finally:
         engine.dispose()
 
@@ -187,16 +188,31 @@ def daily_range(start: date, end: date, *, execute: bool, reason: str | None,
 def main() -> None:
     parser = argparse.ArgumentParser(description="Blue Pulse backend local setup")
     parser.add_argument("command", choices=["migrate", "sync-taxonomy", "sync-sources", "initialize", "backup",
-                                            "daily-range", "recheck-relevance"])
+                                            "daily-range", "report-range", "recheck-relevance"])
     parser.add_argument("--local-live", action="store_true", help="apply the approved local publication defaults")
     parser.add_argument("--from-date", type=date.fromisoformat)
     parser.add_argument("--through-date", type=date.fromisoformat)
     parser.add_argument("--execute", action="store_true", help="apply the maintenance operation")
+    parser.add_argument("--include-current", action="store_true", help="include explicitly labelled ongoing periods")
+    parser.add_argument("--refresh", action="store_true", help="refresh persisted period compilations")
     parser.add_argument("--limit", type=int, help="maximum items in a relevance recheck batch (default 20)")
     parser.add_argument("--historical-source-dates", action="store_true",
                         help="reconstruct the requested issues using verified original publication dates")
     parser.add_argument("--reason", help="audit reason for a maintenance run")
     args = parser.parse_args()
+    if args.command == "report-range":
+        from .period_reports import compose_range
+        if args.from_date is None or args.through_date is None:
+            parser.error("report-range requires --from-date and --through-date")
+        if args.execute:
+            print(backup())
+            migrate()
+        with Session(make_engine()) as session:
+            print(json.dumps(compose_range(session, args.from_date, args.through_date, execute=args.execute,
+                                           preview=args.include_current, refresh=args.refresh), ensure_ascii=False))
+        return
+    if args.include_current or args.refresh:
+        parser.error("--include-current / --refresh require report-range")
     if args.local_live and args.command != "initialize":
         parser.error("--local-live requires initialize")
     if args.command == "recheck-relevance":

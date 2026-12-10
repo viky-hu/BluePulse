@@ -129,9 +129,7 @@ def decide(material, candidates: list[CandidateFact], step) -> Decision:
     signal = bool(material.source and material.source.participation_mode == "hot_signal")
     if not signal and material.editorial_scope == "unknown" and not frame:
         return Decision()
-    if material.timeline_kind in {"backfill", "historical"} or (
-        not signal and not material.relevant and material.relevant is not None
-    ):
+    if not signal and not material.relevant and material.relevant is not None:
         return Decision()
     query = {"title": material.zh_title or material.source_title,
              "summary": material.zh_summary or (material.source_summary or material.source_body or "")[:500],
@@ -236,7 +234,8 @@ def apply_grouping(session, material, decision, now, override: dict):
                                kind="signal" if decision.signal_only else "editorial"))
     material.grouping_value = bool(manual or decision.adds_value or override.get("selected") is True)
     material.grouping_status = "complete"
-    if material.featured_candidate and material.grouping_value and material.timeline_kind == "fresh" and visible(material, at=now):
+    if (material.featured_candidate and material.grouping_value and
+            material.timeline_kind in {"fresh", "historical", "backfill"} and visible(material, at=now)):
         material.selected_at = material.selected_at or now
 
 

@@ -9,6 +9,38 @@ from .models import now_utc
 
 
 def register_editions(router, session_dep, ApiError) -> None:
+    from .period_reports import load_period, period_index, period_window
+
+    def register_period(kind):
+        def validate(key):
+            try:
+                period_window(kind, key)
+            except (ValueError, OverflowError):
+                raise ApiError(404, "report_not_found", "没有找到这一期刊物。") from None
+
+        def latest_period(session: Session = Depends(session_dep)):
+            index = period_index(session, kind)
+            return {"index": index, "report": load_period(session, kind, index[0]["key"]) if index else None}
+
+        def navigation_period(key: str, session: Session = Depends(session_dep)):
+            validate(key)
+            return {"items": period_index(session, kind)}
+
+        def detail_period(key: str, session: Session = Depends(session_dep)):
+            validate(key)
+            report = load_period(session, kind, key)
+            if report is None:
+                raise ApiError(404, "report_not_found", "没有找到这一期刊物。")
+            return report
+
+        prefix = f"/site/reports/{kind}"
+        router.add_api_route(prefix + "/latest-page", latest_period, methods=["GET"], name=f"{kind}_latest")
+        router.add_api_route(prefix + "/navigation/{key}", navigation_period, methods=["GET"], name=f"{kind}_navigation")
+        router.add_api_route(prefix + "/{key}", detail_period, methods=["GET"], name=f"{kind}_detail")
+
+    for kind in ("weekly", "monthly"):
+        register_period(kind)
+
     def check_key(key: str) -> None:
         try:
             daily_window(key)

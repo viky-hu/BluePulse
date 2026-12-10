@@ -162,6 +162,8 @@ def _disposition(item, evidence, verified, storage, discovery, prior):
         cutoff = _instant(item["published_at"])
         if actual and item.get("precision") == "minute":
             actual = actual.replace(second=0, microsecond=0)
+        elif actual and item.get("source") == "ithome-ai-embodied":
+            actual, cutoff = actual.replace(microsecond=0), cutoff.replace(microsecond=0)
         matches = cutoff == actual if actual else cutoff.date().isoformat() == storage["published_date"]
         if not matches:
             return "stored_date_differs"

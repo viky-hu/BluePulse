@@ -303,6 +303,8 @@ def register_operations(router: APIRouter, session_dep, guard, error) -> None:
             newly_candidate = refresh_candidate(item, effective) if fields.keys() & {"selected", "relevant"} else False
             if newly_candidate or fields.get("selected") is True:
                 admin_rerun(session, item, "group", explicit=False)
+            if fields.get("relevant") is True and len((item.editorial_data or {}).get("scores", [])) != 2:
+                admin_rerun(session, item, "analyze", explicit=True)
         audit(session, "content.override", f"material:{item.id}", reason=why,
               changes={"fields": sorted(fields)})
         session.commit()

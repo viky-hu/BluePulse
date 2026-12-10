@@ -20,6 +20,7 @@ AIHOT_TIER_THRESHOLDS = {"T1": 60, "T1_5": 65, "T2": 76}
 LOCAL_LIVE_PROFILE = "local-live-v1"
 LOCAL_LIVE_FULL_TEXT_PROFILE = "local-live-full-text-v2"
 ITHOME_CHANNELS_PROFILE = "local-live-ithome-channels-v1"
+CITY_THRESHOLDS_PROFILE = "local-live-city-thresholds-v1"
 LOCAL_LIVE_FULL_TEXT_SOURCES = frozenset({
     "govuk", "nist-public-safety", "nist-forensic-science",
     "nist-information-technology", "nist-standards", "htx-news", "police-science",
@@ -49,6 +50,30 @@ def initialize_local_live(session: Session, sources) -> None:
         _initialize_excerpts(session, sources, changed_by_admin)
     if LOCAL_LIVE_FULL_TEXT_PROFILE not in applied_profiles:
         _initialize_full_text(session, sources, changed_by_admin)
+
+
+def initialize_city_thresholds(session: Session, sources) -> None:
+    if session.scalar(select(AdminAudit.id).where(
+            AdminAudit.action == "source.bootstrap", AdminAudit.subject == CITY_THRESHOLDS_PROFILE)):
+        return
+    changes = {}
+    for source in sources:
+        if source.slug not in {"nanjing-police", "suzhou-police"}:
+            continue
+        edited = set()
+        for entry in session.scalars(select(AdminAudit).where(
+                AdminAudit.action == "source.update", AdminAudit.subject == f"source:{source.id}")):
+            edited.update((entry.changes or {}).get("after", {}))
+        before = {k: getattr(source, k) for k in ("tier", "selection_threshold")}
+        if source.tier is None and "tier" not in edited:
+            source.tier = "T1"
+        if source.selection_threshold is None and "selection_threshold" not in edited:
+            source.selection_threshold = AIHOT_TIER_THRESHOLDS.get(source.tier)
+        reproject_source(session, source, threshold_changed=before["selection_threshold"] != source.selection_threshold)
+        changes[source.slug] = {"before": before, "after": {k: getattr(source, k) for k in before}}
+    session.add(AdminAudit(actor="system:launcher", action="source.bootstrap", subject=CITY_THRESHOLDS_PROFILE,
+                           reason="Apply default official city police thresholds; preserve administrator settings",
+                           changes=changes))
 
 
 def initialize_ithome_channels(session: Session, source) -> None:

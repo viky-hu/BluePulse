@@ -12,7 +12,7 @@ from .publication import selected, visible
 
 
 AUTO_WINDOW = "auto_recent_7d"
-CONFIRMED_WINDOW = "confirmed_recent_7d"
+CONFIRMED_WINDOW = "confirmed_recent_120d"
 
 
 def create_confirmed_featured(session: Session, *, now: datetime | None = None) -> dict:
@@ -23,7 +23,7 @@ def create_confirmed_featured(session: Session, *, now: datetime | None = None) 
         FactReport, FactReport.material_id == Material.id
     ).join(FactGroup, FactGroup.id == FactReport.fact_id).where(
         FactReport.revision == Material.revision, Material.selected_at.is_not(None),
-        FactGroup.anchor_at >= moment - timedelta(days=7),
+        FactGroup.anchor_at >= moment - timedelta(days=120), FactGroup.anchor_at <= moment,
     )).all()
     best: dict[str, tuple[Material, FactGroup]] = {}
     for material, fact in rows:

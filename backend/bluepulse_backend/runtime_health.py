@@ -219,7 +219,7 @@ def database_snapshot(path, now):
     if path is None or not path.is_file():
         return {'status': 'unavailable', 'reason': 'existing_sqlite_database_required'}
     try:
-        with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=2)) as db:
+        with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=10)) as db:
             db.row_factory = sqlite3.Row
             db.execute('PRAGMA query_only=ON')
             db.execute('BEGIN')

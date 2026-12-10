@@ -73,7 +73,8 @@ def selected(material: Material, *, at=None) -> bool:
     return bool(visible(material, at=at) and material.selected_at and
                 _utc(material.selected_at) <= _utc(at or now_utc()) and material.featured_candidate and
                 material.grouping_status == "complete" and material.grouping_value is not False and
-                material.editorial_revision == material.revision and material.timeline_kind == "fresh")
+                material.editorial_revision == material.revision and
+                material.timeline_kind in {"fresh", "historical", "backfill"})
 
 
 def translation_needed(material: Material, *, at=None, replace_current: bool = False) -> bool:
@@ -120,7 +121,7 @@ def create_featured_edition(session: Session, article_ids: list[str]) -> Feature
     if any(article_id not in by_id or not visible(by_id[article_id]) or
            not by_id[article_id].featured_candidate or
            by_id[article_id].grouping_status != "complete" or
-           by_id[article_id].timeline_kind != "fresh" for article_id in article_ids):
+           by_id[article_id].timeline_kind not in {"fresh", "historical", "backfill"} for article_id in article_ids):
         raise ValueError("article_not_featured_eligible")
     edition = FeaturedEdition()
     session.add(edition)

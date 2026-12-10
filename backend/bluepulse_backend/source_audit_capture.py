@@ -13,7 +13,7 @@ import httpx
 
 from .ccgp_source import USER_AGENT
 from .models import now_utc
-from .source_collection import SOURCES
+from .source_collection import SOURCE_REGISTRY as SOURCES
 
 MAX_RESPONSE_BYTES = 5_000_000
 SPF_ARCHIVE = "https://www.police.gov.sg/api/GetLifeArticles"
@@ -45,6 +45,9 @@ def official_entries(day):
                          "https://www.europol.europa.eu/media-press/newsroom?page=2",
                          "https://www.europol.europa.eu/cms/api/rss/news"],
         "spf-police-life": ["https://www.police.gov.sg/Media-Hub/Police-Life", SPF_ARCHIVE],
+        "ithome-ai-embodied": ["https://next.ithome.com/ai", "https://next.ithome.com/ei"],
+        "nanjing-police": ["https://gaj.nanjing.gov.cn/jwdt/"],
+        "suzhou-police": ["https://gonganju.suzhou.gov.cn/gaj/jwdt/nav_list.shtml"],
     }
     for topic, segment, ids in (
         ("public-safety", "Public%20safety", (249461, 249331, 249316)),
